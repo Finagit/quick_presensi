@@ -1,9 +1,9 @@
 @extends('layouts.admin')
 @section('content')
 
-  <!-- 1. SATU BANNER SELAMAT DATANG (bg-slate-900) -->
-  <div class="bg-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden border border-slate-800">
-    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+  <!-- 1. SATU BANNER 'SELAMAT DATANG' (bg-slate-900) -->
+  <div class="bg-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
       <div class="space-y-2 max-w-2xl">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-cyan-400 text-xs font-semibold">
           <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
@@ -19,17 +19,17 @@
 
       <!-- Statistik Ringkas -->
       <div class="grid grid-cols-3 gap-3 shrink-0">
-        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 text-center min-w-[95px]">
+        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 text-center min-w-[90px]">
           <div class="text-xs text-emerald-400 font-semibold mb-0.5">Aktif</div>
           <div class="text-2xl font-black text-white">{{ $totalAktif ?? 0 }}</div>
           <div class="text-[10px] text-slate-400">Sesi</div>
         </div>
-        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 text-center min-w-[95px]">
+        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 text-center min-w-[90px]">
           <div class="text-xs text-cyan-400 font-semibold mb-0.5">Peserta</div>
           <div class="text-2xl font-black text-white">{{ $totalPeserta ?? 0 }}</div>
           <div class="text-[10px] text-slate-400">Total Hadir</div>
         </div>
-        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 text-center min-w-[95px]">
+        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 text-center min-w-[90px]">
           <div class="text-xs text-purple-400 font-semibold mb-0.5">Selesai</div>
           <div class="text-2xl font-black text-white">{{ $totalSelesai ?? 0 }}</div>
           <div class="text-[10px] text-slate-400">Kegiatan</div>
@@ -38,7 +38,7 @@
     </div>
   </div>
 
-  <!-- Notifikasi Flash Success -->
+  <!-- Notifikasi Flash Sukses -->
   @if(session('success'))
     <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold p-4 rounded-xl flex items-center gap-3 shadow-sm">
       <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -48,7 +48,7 @@
     </div>
   @endif
 
-  <!-- Header Section & Tombol Tambah Kegiatan -->
+  <!-- Header Section & Tombol Buat Kegiatan -->
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
     <div>
       <h3 class="text-lg font-bold text-slate-900 tracking-tight">Daftar Kegiatan</h3>
@@ -89,13 +89,13 @@
             </span>
           </div>
 
-          <!-- Judul Kegiatan: text-lg font-bold text-slate-800 -->
+          <!-- Judul Kegiatan: text-lg text-slate-800 font-bold -->
           <div>
             <h4 class="text-lg font-bold text-slate-800 capitalize leading-snug line-clamp-2">
               {{ $k->nama_kegiatan }}
             </h4>
 
-            <!-- Teks Detail & Ikon: text-sm text-slate-500 space-y-1.5 flex items-center gap-2 -->
+            <!-- Teks Detail & Ikon Sejajar -->
             <div class="mt-3 space-y-1.5 text-sm text-slate-500">
               <p class="flex items-center gap-2">
                 <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
