@@ -1,267 +1,321 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ $kegiatan->nama_kegiatan ?? 'Layar QR Proyektor' }} - QuickPresensi</title>
 
-@section('title', 'QuickPresensi - Layar QR Dinamis')
-@section('subtitle', 'Layar Qr')
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-@section('content')
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          animation: {
+            'laser': 'scanLaser 3s ease-in-out infinite',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            scanLaser: {
+              '0%, 100%': { top: '8%', opacity: '0.2' },
+              '50%': { top: '88%', opacity: '0.8' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+    /* Pastikan gambar canvas QR Code responsif */
+    #qrcode-canvas img, #qrcode-canvas canvas {
+      display: block;
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body class="bg-[#0a0f1c] text-white min-h-screen flex flex-col justify-between relative overflow-x-hidden antialiased selection:bg-cyan-500 selection:text-slate-950">
+
   <!-- ======================================================== -->
-  <!-- 1. STATUS BAR TOP                                       -->
+  <!-- AMBIENT GLOW EFFECTS PRESENTASI (LATAR BELAKANG MEWAH)   -->
   <!-- ======================================================== -->
-  <div class="flex items-center justify-between text-[11px] font-bold">
-    <div class="flex items-center gap-1.5 text-slate-700">
-      <span id="liveStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-      <span id="liveStatusText">SIARAN LANGSUNG PRESENSI</span>
+  <div class="absolute -top-32 -left-32 w-[500px] h-[500px] bg-blue-600/15 rounded-full blur-[140px] pointer-events-none"></div>
+  <div class="absolute top-1/3 -right-32 w-[600px] h-[600px] bg-cyan-500/15 rounded-full blur-[160px] pointer-events-none"></div>
+  <div class="absolute -bottom-32 left-1/3 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[140px] pointer-events-none"></div>
+
+  <!-- ======================================================== -->
+  <!-- 1. TOPBAR HEADER PROYEKTOR                              -->
+  <!-- ======================================================== -->
+  <header class="w-full px-6 lg:px-12 py-5 flex items-center justify-between z-20 border-b border-white/10 bg-slate-950/40 backdrop-blur-md">
+    
+    <!-- Sisi Kiri: Logo & Status Live -->
+    <div class="flex items-center gap-4">
+      <a href="{{ route('kegiatan.index') }}" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-white/10 p-1.5 border border-white/20 flex items-center justify-center shadow-inner group-hover:scale-105 transition">
+          <img src="{{ asset('img/logo.png') }}" alt="Logo" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <span class="text-lg font-black tracking-tight text-white group-hover:text-cyan-400 transition">QuickPresensi</span>
+          <span class="block text-[10px] font-bold text-cyan-400 tracking-wider uppercase">Live Presentation Mode</span>
+        </div>
+      </a>
+
+      <!-- Live Broadcast Badge -->
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+        <span id="liveStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+        <span id="liveStatusText">SIARAN PRESENSI AKTIF</span>
+      </div>
     </div>
-    <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-indigo-100">
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+
+    <!-- Sisi Tengah: Jam Digital Proyektor -->
+    <div class="hidden md:flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-white/5 border border-white/10 text-slate-300 font-mono text-sm shadow-inner">
+      <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
       </svg>
-      <span>Anti-Titip Absen Aktif</span>
-    </div>
-  </div>
-
-  <!-- ======================================================== -->
-  <!-- 2. CARD INFO ACARA                                      -->
-  <!-- ======================================================== -->
-  <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 relative">
-    <div class="flex items-start justify-between">
-      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF2FF] text-[#2563EB]">
-        {{ $kegiatan->kategori ?? 'Sidang & Seminar Akademik' }}
-      </span>
-      <div class="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#2563EB] flex items-center justify-center">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
-        </svg>
-      </div>
+      <span id="digitalClock" class="font-bold tracking-widest text-white">00:00:00 WIB</span>
     </div>
 
-    <h2 class="text-base font-bold text-[#0B1E48] mt-1.5 mb-2">
-      {{ $kegiatan->nama_kegiatan ?? 'Seminar Nasional AI & Karir 2025' }}
-    </h2>
-
-    <div class="space-y-1.5">
-      <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
-        <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-        </svg>
-        <span class="font-medium">{{ $kegiatan->panitia->name ?? 'Panitia BEM Fasilkom' }}</span>
-      </div>
-
-      <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
-        <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-        </svg>
-        <span class="font-medium">{{ $kegiatan->lokasi_nama ?? 'Auditorium Utama' }}</span>
-      </div>
-
-      <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
-        <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
-        </svg>
-        <span class="font-medium">
-          {{ $kegiatan ? \Carbon\Carbon::parse($kegiatan->waktu_mulai)->format('H:i') . ' - ' . \Carbon\Carbon::parse($kegiatan->waktu_selesai)->format('H:i') . ' WIB' : '09:00 - 12:00 WIB' }}
-        </span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================================================== -->
-  <!-- 3. MAIN DYNAMIC QR CODE DISPLAY CARD                    -->
-  <!-- ======================================================== -->
-  <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
-    <div class="flex items-center justify-between text-xs font-semibold">
-      <div class="flex items-center gap-1.5 text-indigo-600">
-        <svg class="w-3.5 h-3.5 animate-spin" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-        </svg>
-        <span>Siklus Sinkronisasi: 10s</span>
-      </div>
-      <span class="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F46E5] font-bold text-[11px] border border-indigo-100">
-        Token: {{ $kegiatan->qr_token ?? 'SEC-98A2F1' }}
-      </span>
-    </div>
-
-    <!-- Center Large QR Box Container -->
-    <div id="qr-main-wrapper" class="relative flex items-center justify-center py-4">
-      <div id="qrCornerBrackets" class="absolute w-[240px] h-[240px] pointer-events-none transition duration-300">
-        <div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-indigo-600 rounded-tl-lg"></div>
-        <div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-indigo-600 rounded-tr-lg"></div>
-        <div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-indigo-600 rounded-bl-lg"></div>
-        <div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-indigo-600 rounded-br-lg"></div>
-      </div>
-
-      <div id="qrcode-display" class="relative w-[210px] h-[210px] bg-white flex items-center justify-center p-2 rounded-2xl shadow-inner border border-slate-100 overflow-hidden transition duration-300">
-        <!-- Kontainer Gambar QR Code Dinamis berbasis JavaScript -->
-        <div id="qrcode-canvas" class="flex items-center justify-center"></div>
-
-        <!-- Logo Overlay di Tengah (Graduation Cap) -->
-        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div class="w-10 h-10 rounded-xl bg-[#0B1E48] text-white flex items-center justify-center shadow-md border-2 border-white">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tampilan Pengganti Saat Sesi Presensi Dikunci (Hidden by default) -->
-      <div id="sessionLockedDisplay" class="hidden relative w-[240px] h-[210px] bg-rose-50/90 border-2 border-dashed border-rose-300 rounded-2xl flex flex-col items-center justify-center p-4 text-center space-y-2.5 animate-fade-in shadow-inner">
-        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shadow-sm">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
-          </svg>
-        </div>
-        <div class="space-y-1">
-          <h3 class="text-sm font-extrabold text-rose-700 leading-tight">
-            Sesi Presensi Telah Ditutup
-          </h3>
-          <p class="text-[11px] text-rose-500 font-medium">
-            QR Code dinonaktifkan. Mahasiswa tidak dapat memindai lagi.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Countdown Timer Bar -->
-    <div class="space-y-1.5 pt-1">
-      <div class="flex items-center justify-between text-xs">
-        <div class="flex items-center gap-1 font-bold text-indigo-600">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-          <span id="countdownText">Berganti dalam 10s</span>
-        </div>
-        <span class="text-slate-400 font-medium">Auto-refresh 10s</span>
-      </div>
-
-      <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-        <div id="countdownBar" class="bg-indigo-600 h-2 rounded-full w-full transition-all duration-1000"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================================================== -->
-  <!-- 4. CARD TOTAL KEHADIRAN                                 -->
-  <!-- ======================================================== -->
-  <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
-    <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-      <span>TOTAL KEHADIRAN</span>
-      <span id="stat-persentase" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-bold">
-        ● {{ $persentase }}%
-      </span>
-    </div>
-
-    <div class="flex items-baseline justify-between">
-      <div>
-        <span id="stat-total" class="text-3xl font-black text-[#0B1E48]">{{ $totalHadir }}</span>
-        <span class="text-lg font-bold text-slate-400">/ {{ $kegiatan->kuota_peserta ?? 200 }}</span>
-      </div>
-      <span class="text-xs font-semibold text-slate-500">Mahasiswa Hadir</span>
-    </div>
-
-    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-      <div id="stat-progressbar" class="bg-[#0B1E48] h-2.5 rounded-full transition-all duration-500" style="width: {{ min(100, $persentase) }}%;"></div>
-    </div>
-  </section>
-
-  <!-- ======================================================== -->
-  <!-- 5. CARD LIVE CHECK-IN                                   -->
-  <!-- ======================================================== -->
-  <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <div class="text-[#0B1E48]">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-          </svg>
-        </div>
-        <h3 class="text-sm font-bold text-[#0B1E48]">Live Check-In</h3>
-      </div>
-      <span id="live-checkin-count" class="text-xs font-semibold text-slate-400">{{ $liveCheckIns->count() }} Terakhir</span>
-    </div>
-
-    <div id="live-checkin-container" class="space-y-1">
-      @forelse($liveCheckIns as $item)
-        @php
-          $nama = $item->mahasiswa->nama_lengkap ?? 'Peserta';
-          $inisial = strtoupper(substr($nama, 0, 2));
-        @endphp
-        <div class="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-b-0">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">
-              {{ $inisial }}
-            </div>
-            <div>
-              <h4 class="text-xs font-bold text-[#0B1E48]">{{ $nama }}</h4>
-              <p class="text-[11px] text-slate-400">NIM {{ $item->nim }}</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
-            <span>{{ \Carbon\Carbon::parse($item->waktu_hadir)->diffForHumans(null, true) }} lalu</span>
-          </div>
-        </div>
-      @empty
-        <p class="text-xs text-slate-400 text-center py-2">Belum ada peserta yang melakukan presensi.</p>
-      @endforelse
-    </div>
-  </section>
-
-  <!-- ======================================================== -->
-  <!-- 6. SECTION KONTROL DISPLAY                              -->
-  <!-- ======================================================== -->
-  <section class="space-y-2.5 pt-1">
-    <div class="flex items-center gap-2">
-      <svg class="w-4 h-4 text-[#0B1E48]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
-      </svg>
-      <h3 class="text-xs font-bold text-[#0B1E48] uppercase tracking-wider">Kontrol Display</h3>
-    </div>
-
-    <div class="grid grid-cols-2 gap-2.5">
-      <button 
-        type="button" 
-        onclick="toggleFullscreen()"
-        class="flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0B1E48] hover:bg-[#132d69] text-white text-xs font-bold shadow-md transition"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
-        </svg>
-        Layar Penuh
-      </button>
-
+    <!-- Sisi Kanan: Kontrol Aksi Layar & Fullscreen -->
+    <div class="flex items-center gap-2.5">
+      <!-- Tombol Jeda QR -->
       <button 
         type="button" 
         id="btnTogglePauseQR"
-        class="flex items-center justify-center gap-2 py-3 rounded-xl bg-[#EEF2FF] hover:bg-indigo-100 text-[#4F46E5] text-xs font-bold border border-indigo-200/80 transition"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold border border-white/15 transition cursor-pointer"
+        title="Jeda perputaran QR Code"
       >
         <svg id="iconPause" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10"/><path d="M10 15V9m4 6V9"/>
         </svg>
-        <span id="textPauseBtn">Jeda QR</span>
+        <span id="textPauseBtn" class="hidden sm:inline">Jeda QR</span>
+      </button>
+
+      <!-- Tombol Kunci Sesi -->
+      <button 
+        type="button" 
+        id="btnLockSession"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold border border-rose-500/30 transition cursor-pointer"
+        title="Tutup & Kunci sesi presensi"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+        </svg>
+        <span id="textLockBtn" class="hidden sm:inline">Kunci Sesi</span>
+      </button>
+
+      <!-- Tombol Fullscreen -->
+      <button 
+        type="button" 
+        onclick="toggleFullscreen()"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-black shadow-lg shadow-cyan-400/25 hover:scale-105 active:scale-95 transition cursor-pointer"
+        title="Buka / Tutup Layar Penuh (F11)"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+        </svg>
+        <span class="hidden sm:inline">Layar Penuh</span>
       </button>
     </div>
 
-    <button 
-      type="button" 
-      id="btnLockSession"
-      class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#FEE2E2] hover:bg-red-200 text-[#DC2626] text-xs font-bold transition"
-    >
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
-      </svg>
-      <span id="textLockBtn">Kunci Sesi</span>
-    </button>
-  </section>
-@endsection
+  </header>
 
-@section('scripts')
-  <!-- Pustaka JavaScript Pembuat QR Code -->
+  <!-- ======================================================== -->
+  <!-- 2. MAIN CENTER STAGE PRESENTASI (FULL PROJECTION VIEW)   -->
+  <!-- ======================================================== -->
+  <main class="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-6 sm:py-10 text-center max-w-6xl mx-auto w-full z-10 space-y-6">
+    
+    <!-- Info Kegiatan Header -->
+    <div class="space-y-3 max-w-3xl mx-auto">
+      <!-- Badge Kategori -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 text-xs sm:text-sm font-bold backdrop-blur-md shadow-inner shadow-cyan-500/10">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span>{{ $kegiatan->kategori ?? 'Sidang & Seminar Akademik' }}</span>
+      </div>
+
+      <!-- Judul Kegiatan Raksasa Terbaca Jauh -->
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight drop-shadow-lg">
+        {{ $kegiatan->nama_kegiatan ?? 'Seminar Nasional AI & Karir 2026' }}
+      </h1>
+
+      <!-- Meta Lokasi & Waktu -->
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 pt-1 text-xs sm:text-base text-slate-300 font-medium">
+        <span class="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-xl backdrop-blur-sm">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span>{{ $kegiatan->lokasi_nama ?? 'Auditorium Utama Gd. Rektorat' }}</span>
+        </span>
+
+        <span class="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-xl backdrop-blur-sm">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+          </svg>
+          <span>{{ $kegiatan ? \Carbon\Carbon::parse($kegiatan->waktu_mulai)->format('H:i') . ' - ' . \Carbon\Carbon::parse($kegiatan->waktu_selesai)->format('H:i') . ' WIB' : '09:00 - 12:00 WIB' }}</span>
+        </span>
+
+        <span class="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-xl backdrop-blur-sm">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          <span>{{ $kegiatan->panitia->name ?? 'Panitia Penyelenggara' }}</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- KOTAK QR CODE RAKSASA (CENTERED, ULTRA JELAS, HIGH SHADOW) -->
+    <!-- ======================================================== -->
+    <div id="qr-main-wrapper" class="relative flex flex-col items-center justify-center my-2 sm:my-4">
+      
+      <!-- Frame Sudut Fokus Proyektor (Corner Brackets) -->
+      <div id="qrCornerBrackets" class="absolute -inset-4 sm:-inset-5 pointer-events-none transition duration-300">
+        <div class="absolute top-0 left-0 w-10 sm:w-14 h-10 sm:h-14 border-t-4 border-l-4 border-cyan-400 rounded-tl-3xl shadow-[0_0_15px_#22d3ee]"></div>
+        <div class="absolute top-0 right-0 w-10 sm:w-14 h-10 sm:h-14 border-t-4 border-r-4 border-cyan-400 rounded-tr-3xl shadow-[0_0_15px_#22d3ee]"></div>
+        <div class="absolute bottom-0 left-0 w-10 sm:w-14 h-10 sm:h-14 border-b-4 border-l-4 border-cyan-400 rounded-bl-3xl shadow-[0_0_15px_#22d3ee]"></div>
+        <div class="absolute bottom-0 right-0 w-10 sm:w-14 h-10 sm:h-14 border-b-4 border-r-4 border-cyan-400 rounded-br-3xl shadow-[0_0_15px_#22d3ee]"></div>
+      </div>
+
+      <!-- Kotak Putih Tempat QR Code -->
+      <div id="qrcode-display" class="relative w-[300px] h-[300px] sm:w-[380px] sm:h-[380px] md:w-[420px] md:h-[420px] bg-white rounded-3xl p-5 sm:p-6 shadow-[0_0_60px_rgba(6,182,212,0.30)] flex items-center justify-center border-4 border-white overflow-hidden transition-all duration-300">
+        
+        <!-- Garis Animasi Laser Pemindai -->
+        <div class="absolute inset-x-6 h-1 bg-gradient-to-r from-transparent via-cyan-500 to-transparent shadow-[0_0_15px_#06b6d4] animate-laser pointer-events-none z-10"></div>
+
+        <!-- Kontainer Canvas QR Code (Dihasilkan oleh QRCode.js) -->
+        <div id="qrcode-canvas" class="flex items-center justify-center w-full h-full"></div>
+
+        <!-- Logo Overlay di Tengah QR Code -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0a0f1c] text-cyan-400 flex items-center justify-center shadow-2xl border-4 border-white p-2">
+            <img src="{{ asset('img/logo.png') }}" alt="Logo" class="w-full h-full object-contain">
+          </div>
+        </div>
+      </div>
+
+      <!-- Tampilan Pengganti Saat Sesi Presensi Dikunci -->
+      <div id="sessionLockedDisplay" class="hidden relative w-[300px] h-[300px] sm:w-[380px] sm:h-[380px] md:w-[420px] md:h-[420px] bg-rose-950/80 border-4 border-dashed border-rose-500/80 rounded-3xl flex flex-col items-center justify-center p-8 text-center space-y-4 shadow-2xl backdrop-blur-md">
+        <div class="w-20 h-20 rounded-3xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/40">
+          <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+          </svg>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-xl sm:text-2xl font-black text-white">
+            Sesi Presensi Ditutup
+          </h2>
+          <p class="text-xs sm:text-sm text-rose-300 font-medium max-w-xs mx-auto">
+            QR Code telah dinonaktifkan oleh panitia. Terima kasih atas partisipasi Anda.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- COUNTDOWN TIMER AUTO-REFRESH BESAR                       -->
+    <!-- ======================================================== -->
+    <div class="w-full max-w-md space-y-2.5">
+      <div class="flex items-center justify-between text-xs sm:text-sm">
+        <div class="flex items-center gap-2 font-bold text-cyan-300">
+          <svg class="w-4 h-4 animate-spin text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span id="countdownText" class="tracking-wide">Berganti otomatis dalam 10s</span>
+        </div>
+        <span class="text-slate-400 text-xs">Anti-Fraud TOTP</span>
+      </div>
+
+      <!-- Bar Progress Countdown -->
+      <div class="w-full bg-white/10 rounded-full h-3 overflow-hidden p-0.5 border border-white/15">
+        <div id="countdownBar" class="bg-gradient-to-r from-cyan-400 to-blue-500 h-2 rounded-full w-full transition-all duration-1000 shadow-[0_0_10px_#22d3ee]"></div>
+      </div>
+
+      <p class="text-[11px] sm:text-xs text-slate-400">
+        Arahkan kamera smartphone ke kode QR di atas untuk mencatat kehadiran Anda.
+      </p>
+    </div>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- 3. BOTTOM BAR: STATISTIK & LIVE TICKER REAL-TIME        -->
+  <!-- ======================================================== -->
+  <footer class="w-full px-6 lg:px-12 py-4 bg-slate-950/60 border-t border-white/10 backdrop-blur-md z-20">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      
+      <!-- Statistik Kehadiran -->
+      <div class="flex items-center gap-4 shrink-0">
+        <div class="text-left">
+          <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Kehadiran</div>
+          <div class="flex items-baseline gap-2">
+            <span id="stat-total" class="text-2xl sm:text-3xl font-black text-white">{{ $totalHadir }}</span>
+            <span class="text-sm font-bold text-slate-400">/ {{ $kegiatan->kuota_peserta ?? 200 }} Mahasiswa</span>
+          </div>
+        </div>
+
+        <span id="stat-persentase" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold text-xs sm:text-sm border border-emerald-500/30">
+          ● {{ $persentase }}%
+        </span>
+      </div>
+
+      <!-- Ticker Live Check-In Peserta Terakhir -->
+      <div class="flex items-center gap-3 overflow-hidden">
+        <span class="text-[11px] font-bold text-cyan-400 uppercase tracking-wider shrink-0 hidden sm:inline">Presensi Terbaru:</span>
+        <div id="live-checkin-ticker" class="flex items-center gap-3 overflow-x-auto py-1">
+          @forelse($liveCheckIns as $item)
+            @php
+              $nama = $item->mahasiswa->nama_lengkap ?? 'Peserta ' . $item->nim;
+            @endphp
+            <div class="flex items-center gap-2 px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-xs shrink-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span class="font-bold text-white">{{ $nama }}</span>
+              <span class="text-slate-400">({{ $item->nim }})</span>
+            </div>
+          @empty
+            <span class="text-xs text-slate-400">Menunggu peserta pertama memindai QR code...</span>
+          @endforelse
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ======================================================== -->
+  <!-- JAVASCRIPT: QR CODE GENERATOR, REALTIME CLOCK & POLLING  -->
+  <!-- ======================================================== -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <script>
+    // 1. Digital Clock WIB
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const clockEl = document.getElementById('digitalClock');
+      if (clockEl) {
+        clockEl.textContent = `${hours}:${minutes}:${seconds} WIB`;
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 2. Fullscreen Toggle
     function toggleFullscreen() {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
@@ -270,39 +324,35 @@
       }
     }
 
-    // ========================================================
-    // 1. GENERATOR QR CODE DINAMIS
-    // ========================================================
-    // Teks percobaan sesuai instruksi: 'kegiatan_id=1&token=rahasia123'
-    const qrTestPayload = "kegiatan_id=1&token=rahasia123";
+    // 3. Generator QR Code Dinamis Berskala Besar
+    const kegiatanId = "{{ $kegiatan->id_kegiatan ?? 1 }}";
+    const initialToken = "{{ $kegiatan->qr_token ?? 'SEC-98A2F1' }}";
+    
+    // Tentukan ukuran QR Code responsif sesuai lebar viewport (antara 260px - 360px)
+    const qrSize = window.innerWidth < 640 ? 260 : (window.innerWidth < 768 ? 320 : 360);
 
     const qrcodeContainer = document.getElementById("qrcode-canvas");
     let qrcodeObj = null;
 
     if (qrcodeContainer && typeof QRCode !== 'undefined') {
-      // Inisialisasi QRCode dengan tingkat koreksi kesalahan High (Level H)
-      // agar ikon di tengah tidak mengganggu proses pemindaian
       qrcodeObj = new QRCode(qrcodeContainer, {
-        text: qrTestPayload,
-        width: 185,
-        height: 185,
-        colorDark: "#0B1E48",
+        text: `kegiatan_id=${kegiatanId}&token=${initialToken}`,
+        width: qrSize,
+        height: qrSize,
+        colorDark: "#0a0f1c",
         colorLight: "#FFFFFF",
         correctLevel: QRCode.CorrectLevel.H
       });
     }
 
-    // Fungsi helper jika ingin memperbarui payload QR Code secara dinamis
-    function updateQrCode(newText) {
+    function updateQrCode(token) {
       if (qrcodeObj) {
         qrcodeObj.clear();
-        qrcodeObj.makeCode(newText);
+        qrcodeObj.makeCode(`kegiatan_id=${kegiatanId}&token=${token}`);
       }
     }
 
-    // ========================================================
-    // 2. KONTROL AUTO-REFRESH, JEDA QR, DAN KUNCI SESI
-    // ========================================================
+    // 4. Kontrol Auto-Refresh Countdown (10 Detik)
     let secondsLeft = 10;
     let isPaused = false;
     let isLocked = false;
@@ -329,11 +379,13 @@
         secondsLeft--;
         if (secondsLeft <= 0) {
           secondsLeft = 10;
-          // Perputaran token QR dinamis (TOTP)
+          // Generate token acak simulasi anti-fraud jika diperlukan
+          const randomToken = 'SEC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+          updateQrCode(randomToken);
         }
 
         if (countdownText) {
-          countdownText.textContent = `Berganti dalam ${secondsLeft.toString().padStart(2, '0')}s`;
+          countdownText.textContent = `Berganti otomatis dalam ${secondsLeft.toString().padStart(2, '0')}s`;
         }
         if (countdownBar) {
           countdownBar.style.width = `${(secondsLeft / 10) * 100}%`;
@@ -341,44 +393,29 @@
       }, 1000);
     }
 
-    // Jalankan auto-refresh awal
     startCountdown();
 
-    // Event Listener: Tombol Jeda QR / Lanjut QR
+    // Event Listener: Tombol Jeda QR
     if (btnTogglePauseQR) {
       btnTogglePauseQR.addEventListener('click', function() {
-        if (isLocked) return; // Tidak bisa diubah jika sesi sudah terkunci
+        if (isLocked) return;
 
         if (!isPaused) {
-          // Aksi Jeda: Hentikan interval perputaran QR Code
           isPaused = true;
           if (countdownInterval) {
             clearInterval(countdownInterval);
             countdownInterval = null;
           }
-
-          // Ubah tampilan tombol menjadi 'Lanjut QR'
           if (textPauseBtn) textPauseBtn.textContent = 'Lanjut QR';
-          btnTogglePauseQR.classList.remove('bg-[#EEF2FF]', 'text-[#4F46E5]', 'border-indigo-200/80');
-          btnTogglePauseQR.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-300');
-
-          if (iconPause) {
-            iconPause.innerHTML = '<polygon points="8 6 18 12 8 18 8 6" fill="currentColor"/>';
-          }
+          btnTogglePauseQR.classList.remove('bg-white/10', 'text-slate-200');
+          btnTogglePauseQR.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-500/40');
           if (countdownText) countdownText.textContent = 'Perputaran QR Dijeda';
         } else {
-          // Aksi Lanjut: Jalankan kembali interval auto-refresh
           isPaused = false;
           startCountdown();
-
-          // Kembalikan tampilan tombol menjadi 'Jeda QR'
           if (textPauseBtn) textPauseBtn.textContent = 'Jeda QR';
-          btnTogglePauseQR.classList.remove('bg-amber-50', 'text-amber-700', 'border-amber-300');
-          btnTogglePauseQR.classList.add('bg-[#EEF2FF]', 'text-[#4F46E5]', 'border-indigo-200/80');
-
-          if (iconPause) {
-            iconPause.innerHTML = '<circle cx="12" cy="12" r="10"/><path d="M10 15V9m4 6V9"/>';
-          }
+          btnTogglePauseQR.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-500/40');
+          btnTogglePauseQR.classList.add('bg-white/10', 'text-slate-200');
         }
       });
     }
@@ -391,47 +428,35 @@
         isLocked = true;
         isPaused = true;
 
-        // 1. Hentikan auto-refresh secara permanen
         if (countdownInterval) {
           clearInterval(countdownInterval);
           countdownInterval = null;
         }
 
-        // 2. Sembunyikan elemen gambar QR Code dan bingkai sudutnya
         if (qrcodeDisplay) qrcodeDisplay.classList.add('hidden');
         if (qrCornerBrackets) qrCornerBrackets.classList.add('hidden');
-
-        // 3. Tampilkan pesan peringatan 'Sesi Presensi Telah Ditutup'
         if (sessionLockedDisplay) sessionLockedDisplay.classList.remove('hidden');
 
-        // 4. Update status display atas dan countdown bar
-        if (liveStatusDot) liveStatusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
-        if (liveStatusText) liveStatusText.textContent = 'SESI PRESENSI TELAH DITUTUP';
+        if (liveStatusDot) liveStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        if (liveStatusText) liveStatusText.textContent = 'SESI PRESENSI DITUTUP';
         if (countdownText) countdownText.textContent = 'Sesi Telah Terkunci';
         if (countdownBar) {
           countdownBar.style.width = '100%';
-          countdownBar.className = 'bg-rose-500 h-2 rounded-full w-full transition-all duration-300';
+          countdownBar.className = 'bg-rose-500 h-2 rounded-full w-full';
         }
 
-        // 5. Nonaktifkan kontrol tombol Jeda QR
         if (btnTogglePauseQR) {
           btnTogglePauseQR.disabled = true;
           btnTogglePauseQR.classList.add('opacity-40', 'cursor-not-allowed');
-          if (textPauseBtn) textPauseBtn.textContent = 'Jeda QR';
         }
 
-        // 6. Ubah tampilan tombol Kunci Sesi menjadi status nonaktif
         btnLockSession.disabled = true;
-        btnLockSession.classList.remove('hover:bg-red-200');
-        btnLockSession.classList.add('opacity-70', 'cursor-not-allowed', 'bg-slate-200', 'text-slate-600');
-        if (textLockBtn) textLockBtn.textContent = 'Sesi Telah Terkunci';
+        btnLockSession.classList.add('opacity-60', 'cursor-not-allowed');
+        if (textLockBtn) textLockBtn.textContent = 'Terkunci';
       });
     }
 
-    // ========================================================
-    // 3. POLLING REAL-TIME LIVE FEED KEHADIRAN (TIAP 5 DETIK)
-    // ========================================================
-    const kegiatanId = "{{ $kegiatan->id_kegiatan ?? '' }}";
+    // 5. Polling Real-Time Live Feed Kehadiran (Tiap 4 Detik)
     if (kegiatanId) {
       setInterval(async () => {
         try {
@@ -439,44 +464,28 @@
           if (!response.ok) return;
           const data = await response.json();
 
-          // Update data statistik
           const totalEl = document.getElementById('stat-total');
           const persentaseEl = document.getElementById('stat-persentase');
-          const progressEl = document.getElementById('stat-progressbar');
-          const countEl = document.getElementById('live-checkin-count');
-          const container = document.getElementById('live-checkin-container');
+          const tickerContainer = document.getElementById('live-checkin-ticker');
 
           if (totalEl) totalEl.textContent = data.total_hadir;
           if (persentaseEl) persentaseEl.textContent = `● ${data.persentase}%`;
-          if (progressEl) progressEl.style.width = `${Math.min(100, data.persentase)}%`;
-          if (countEl && data.recent) countEl.textContent = `${data.recent.length} Terakhir`;
 
-          // Update daftar check-in terbaru
-          if (container && data.recent && data.recent.length > 0) {
-            container.innerHTML = data.recent.map(item => `
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-b-0 animate-fade-in">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">
-                    ${item.inisial}
-                  </div>
-                  <div>
-                    <h4 class="text-xs font-bold text-[#0B1E48]">${item.nama}</h4>
-                    <p class="text-[11px] text-slate-400">NIM ${item.nim}</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                  </svg>
-                  <span>${item.waktu_ago}</span>
-                </div>
+          if (tickerContainer && data.recent && data.recent.length > 0) {
+            tickerContainer.innerHTML = data.recent.map(item => `
+              <div class="flex items-center gap-2 px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-xs shrink-0 animate-fade-in">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="font-bold text-white">${item.nama}</span>
+                <span class="text-slate-400">(${item.nim})</span>
               </div>
             `).join('');
           }
         } catch(err) {
-          console.warn('Gagal memuat live-feed:', err);
+          console.warn('Gagal memperbarui feed:', err);
         }
-      }, 5000);
+      }, 4000);
     }
   </script>
-@endsection
+
+</body>
+</html>
