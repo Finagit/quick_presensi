@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>QuickPresensi - Rekap Kehadiran</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#0B1E48',
+              blue: '#1E40AF',
+              accentBlue: '#2563EB',
+              lightBlue: '#EEF2FF',
+              emerald: '#10B981',
+              mint: '#6EE7B7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-[#F6F8FC] text-slate-800 antialiased flex justify-center min-h-screen">
+
+  <!-- Mobile Viewport Container (Maksimal 430px) -->
+  <main class="w-full max-w-[430px] bg-[#F8FAFD] min-h-screen flex flex-col justify-between shadow-2xl relative pb-20">
+
+    <!-- ======================================================== -->
+    <!-- 1. TOP APP BAR                                          -->
+    <!-- ======================================================== -->
+    <header class="flex items-center justify-between px-5 pt-4 pb-3 bg-white/80 backdrop-blur-md sticky top-0 z-30 border-b border-slate-100">
+      <div class="flex items-center gap-2.5">
+        <img src="{{ asset('img/logo.png') }}" alt="Logo QuickPresensi" class="w-10 h-10 object-contain drop-shadow-sm">
+        <div>
+          <h1 class="text-base font-extrabold text-[#0B1E48] leading-tight">QuickPresensi</h1>
+          <p class="text-xs text-slate-400 font-medium -mt-0.5">Rekap</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E8EEFF] text-[#2563EB] text-xs font-semibold hover:bg-blue-100 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+          </svg>
+          Panitia
+        </button>
+        <button class="w-8 h-8 rounded-full bg-[#0B1E48] text-white flex items-center justify-center shadow-sm">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" d="M12 2a5 5 0 100 100 5 5 0 000-100zm-7 18a7 7 0 0114 0H5z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Wrapper -->
+    <div class="px-4 py-3.5 space-y-3.5 flex-1 overflow-y-auto">
+
+      <!-- ======================================================== -->
+      <!-- 2. CARD HEADER ACARA & OKUPANSI RUANGAN                 -->
+      <!-- ======================================================== -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex items-start justify-between">
+          <div class="flex items-start gap-3">
+            <!-- Icon Kotak Navy Grafik -->
+            <div class="w-11 h-11 rounded-xl bg-[#0B1E48] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
+                ● Sesi Berlangsung
+              </span>
+              <h2 class="text-sm font-bold text-[#0B1E48] leading-tight">
+                Seminar Nasional AI & Karir Te...
+              </h2>
+              <p class="text-[11px] text-slate-400 flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                Auditorium Utama • 142 Kehadiran tercatat
+              </p>
+            </div>
+          </div>
+
+          <!-- Refresh Button -->
+          <button class="w-8 h-8 rounded-full bg-[#EEF2FF] text-[#2563EB] flex items-center justify-center hover:bg-blue-100 transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Tingkat Okupansi Ruangan Progress Bar -->
+        <div class="space-y-1.5 pt-1 border-t border-slate-50">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500 font-medium">Tingkat Okupansi Ruangan</span>
+            <span class="text-[#0B1E48] font-bold">142 / 200 Kursi (71%)</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden flex">
+            <div class="bg-emerald-600 h-2 w-[55%]"></div>
+            <div class="bg-blue-600 h-2 w-[16%]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- 3. TIGA STAT CARD (TEPAT WAKTU, TERLAMBAT, BELUM HADIR) -->
+      <!-- ======================================================== -->
+      <section class="grid grid-cols-3 gap-2.5">
+        
+        <!-- Tepat Waktu -->
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col items-center text-center space-y-1">
+          <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <div class="text-xl font-black text-[#0B1E48]">128</div>
+          <div class="text-[10px] font-semibold text-slate-500">Tepat Waktu</div>
+        </div>
+
+        <!-- Terlambat -->
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col items-center text-center space-y-1">
+          <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <div class="text-xl font-black text-[#0B1E48]">14</div>
+          <div class="text-[10px] font-semibold text-slate-500">Terlambat</div>
+        </div>
+
+        <!-- Belum Hadir -->
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col items-center text-center space-y-1">
+          <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+            </svg>
+          </div>
+          <div class="text-xl font-black text-[#0B1E48]">58</div>
+          <div class="text-[10px] font-semibold text-slate-500">Belum Hadir</div>
+        </div>
+
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- 4. TOMBOL EKSPOR KE EXCEL (UTAMA)                       -->
+      <!-- ======================================================== -->
+      <section>
+        <a 
+          href="/export-presensi" 
+          class="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#6EE7B7] hover:bg-[#5cd4a6] active:scale-[0.98] text-[#0B1E48] text-xs font-extrabold shadow-sm shadow-emerald-500/20 transition duration-150"
+        >
+          <svg class="w-4 h-4 text-[#0B1E48]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>Export ke Excel</span>
+        </a>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- 5. SEARCH & FILTER BAR                                  -->
+      <!-- ======================================================== -->
+      <section class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input 
+            type="text" 
+            placeholder="Cari NIM atau Nama M..." 
+            class="w-full bg-white border border-slate-200/90 rounded-xl pl-9 pr-3 py-2.5 text-xs font-medium text-[#0B1E48] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 shadow-sm"
+          />
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+          </span>
+        </div>
+
+        <button class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#EEF2FF] text-[#2563EB] text-xs font-bold shrink-0 border border-blue-200/60 shadow-sm hover:bg-blue-100 transition">
+          <span>Semua Status</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+          </svg>
+        </button>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- 6. SECTION DAFTAR KEHADIRAN (TABLE / LIST)              -->
+      <!-- ======================================================== -->
+      <section class="space-y-2.5">
+        
+        <!-- Header List -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-[#0B1E48]">Daftar Kehadiran</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF2FF] text-[#2563EB]">
+              4 Ditampilkan
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Realtime Sync</span>
+          </div>
+        </div>
+        </div>
+
+        <!-- List Card Container -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 divide-y divide-slate-100 overflow-hidden">
+          
+          <!-- Attendee 1: Ahmad Fauzi -->
+          <div class="flex items-center justify-between p-3 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">
+                AF
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-[#0B1E48]">Ahmad Fauzi</h4>
+                <p class="text-[11px] text-slate-400 flex items-center gap-1">
+                  <span>2110511018</span>
+                  <span>•</span>
+                  <span class="flex items-center gap-0.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    08:52 WIB
+                  </span>
+                </p>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#D1FAE5] text-[#059669]">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+              Hadir
+            </span>
+          </div>
+
+          <!-- Attendee 2: Siti Nurhaliza -->
+          <div class="flex items-center justify-between p-3 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+                SN
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-[#0B1E48]">Siti Nurhaliza</h4>
+                <p class="text-[11px] text-slate-400 flex items-center gap-1">
+                  <span>2210512033</span>
+                  <span>•</span>
+                  <span class="flex items-center gap-0.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    09:05 WIB
+                  </span>
+                </p>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#D1FAE5] text-[#059669]">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+              Hadir
+            </span>
+          </div>
+
+          <!-- Attendee 3: Kevin Sanjaya (Terlambat) -->
+          <div class="flex items-center justify-between p-3 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-purple-100 text-purple-700 font-bold text-xs flex items-center justify-center shrink-0">
+                KS
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-[#0B1E48]">Kevin Sanjaya</h4>
+                <p class="text-[11px] text-slate-400 flex items-center gap-1">
+                  <span>2010511044</span>
+                  <span>•</span>
+                  <span class="flex items-center gap-0.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    09:25 WIB
+                  </span>
+                </p>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#4F46E5]">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+              </svg>
+              Terlambat
+            </span>
+          </div>
+
+          <!-- Attendee 4: Nabila Putri (Terlambat) -->
+          <div class="flex items-center justify-between p-3 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
+                NP
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-[#0B1E48]">Nabila Putri</h4>
+                <p class="text-[11px] text-slate-400 flex items-center gap-1">
+                  <span>2310514012</span>
+                  <span>•</span>
+                  <span class="flex items-center gap-0.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    09:31 WIB
+                  </span>
+                </p>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#4F46E5]">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+              </svg>
+              Terlambat
+            </span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- 7. BOTTOM SEARCH BAR / FILTER REPEATED                  -->
+      <!-- ======================================================== -->
+      <section class="flex items-center gap-2 pt-1">
+        <div class="relative flex-1">
+          <input 
+            type="text" 
+            placeholder="Cari NIM atau Nama M..." 
+            class="w-full bg-white border border-slate-200/90 rounded-xl pl-9 pr-3 py-2.5 text-xs font-medium text-[#0B1E48] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 shadow-sm"
+          />
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+          </span>
+        </div>
+
+        <button class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#EEF2FF] text-[#2563EB] text-xs font-bold shrink-0 border border-blue-200/60 shadow-sm hover:bg-blue-100 transition">
+          <span>Semua Status</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+          </svg>
+        </button>
+      </section>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 8. BOTTOM NAVIGATION BAR                                -->
+    <!-- ======================================================== -->
+    <nav class="fixed bottom-0 max-w-[430px] w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-3 py-2 flex items-center justify-around z-40">
+      <a href="scanner.html" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+        <span class="text-[10px] font-semibold">Scanner</span>
+      </a>
+
+      <a href="kegiatan.html" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition px-6 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-semibold">Kegiatan</span>
+      </a>
+
+      <!-- Rekap (Active) -->
+      <a href="rekap.html" class="flex flex-col items-center gap-1 text-[#2563EB] group px-6 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[10px] font-bold">Rekap</span>
+      </a>
+    </nav>
+
+  </main>
+
+</body>
+</html>
+
