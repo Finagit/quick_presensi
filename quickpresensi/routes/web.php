@@ -36,6 +36,7 @@ Route::post('/presensi/scan', [PresensiController::class, 'store'])
 
 // 4. Modul Khusus Role 'admin' (Panitia & Manajemen)
 Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/dashboard', [KegiatanController::class, 'index'])->name('dashboard');
     Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
     Route::post('/kegiatan', [KegiatanController::class, 'store'])->name('kegiatan.store');
     Route::get('/layar-qr/{id?}', [KegiatanController::class, 'layarQr'])->name('layar-qr');
@@ -46,6 +47,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
             ? redirect()->route('rekap.index', $latest->id_kegiatan)
             : redirect()->route('kegiatan.index');
     });
+    Route::get('/peserta', function () {
+        $latest = \App\Models\Kegiatan::latest('id_kegiatan')->first();
+        return $latest 
+            ? redirect()->route('rekap.index', $latest->id_kegiatan)
+            : redirect()->route('kegiatan.index');
+    })->name('peserta.index');
     Route::get('/export-presensi/{id_kegiatan}', [PresensiController::class, 'export'])->name('presensi.export');
 });
 
