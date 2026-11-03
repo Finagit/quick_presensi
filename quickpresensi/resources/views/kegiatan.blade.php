@@ -6,7 +6,7 @@
 
 @section('content')
   <!-- ======================================================== -->
-  <!-- 1. HERO BANNER & STATISTIK RINGKAS                      -->
+  <!-- 1. HEADER UTAMA (SATU KARTU 'SELAMAT DATANG')           -->
   <!-- ======================================================== -->
   <section class="bg-gradient-to-br from-[#0a0f1c] via-[#101b38] to-[#1e293b] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-slate-800">
     <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
@@ -18,10 +18,10 @@
           <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
           <span>PANEL ADMINISTRATOR</span>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+        <h2 class="text-2xl font-bold tracking-tight text-white">
           Selamat Datang, {{ Auth::user()->name ?? 'Panitia' }} 👋
         </h2>
-        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+        <p class="text-slate-300 text-sm leading-relaxed">
           Kelola seluruh kegiatan, pantau kehadiran secara real-time dengan QR Code dinamis dan geofencing radius akurat.
         </p>
       </div>
@@ -92,7 +92,7 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- 3. LIST KEGIATAN: RESPONSIVE GRID CARDS                 -->
+  <!-- 3. SATU AREA GRID KARTU KEGIATAN (RESPONSIVE FULL-WIDTH) -->
   <!-- ======================================================== -->
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     @forelse($kegiatans as $k)
@@ -104,9 +104,9 @@
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between space-y-4">
         
         <div class="space-y-3">
-          <!-- Top Tag: Kategori & Status Sesi -->
+          <!-- Top Tag: Kategori & Status Sesi (text-xs font-semibold) -->
           <div class="flex items-center justify-between">
-            <span class="px-3 py-1 rounded-full text-[11px] font-bold {{ $isAktif ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600' }}">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $isAktif ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600' }}">
               ● {{ $k->kategori ?? 'Umum' }}
             </span>
             <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $isAktif ? 'text-emerald-600' : 'text-slate-400' }}">
@@ -115,13 +115,15 @@
             </span>
           </div>
 
-          <!-- Judul Kegiatan & Lokasi -->
+          <!-- Judul Kegiatan: text-lg font-bold text-slate-800 capitalize -->
           <div>
-            <h4 class="text-base font-bold text-slate-900 leading-snug line-clamp-2">
+            <h4 class="text-lg font-bold text-slate-800 capitalize leading-snug line-clamp-2">
               {{ $k->nama_kegiatan }}
             </h4>
-            <div class="mt-2 space-y-1 text-xs text-slate-500">
-              <p class="flex items-center gap-1.5">
+
+            <!-- Teks Detail & Ikon: text-sm text-slate-500 space-y-1.5 flex items-center gap-2 -->
+            <div class="mt-3 space-y-1.5 text-sm text-slate-500">
+              <p class="flex items-center gap-2">
                 <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -129,7 +131,7 @@
                 <span class="truncate">{{ $k->lokasi_nama }}</span>
               </p>
               @if(!empty($k->tanggal_kegiatan))
-                <p class="flex items-center gap-1.5">
+                <p class="flex items-center gap-2">
                   <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                   </svg>
@@ -137,7 +139,7 @@
                 </p>
               @endif
               @if(!empty($k->waktu_mulai))
-                <p class="flex items-center gap-1.5">
+                <p class="flex items-center gap-2">
                   <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
                   </svg>
@@ -151,7 +153,7 @@
           <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
             <div class="flex items-center justify-between text-xs">
               <span class="text-slate-500 font-medium">Okupansi Kuota</span>
-              <span class="text-slate-900 font-bold">{{ $hadirCount }} / {{ $k->kuota_peserta }} ({{ $persen }}%)</span>
+              <span class="text-slate-800 font-semibold">{{ $hadirCount }} / {{ $k->kuota_peserta }} ({{ $persen }}%)</span>
             </div>
             <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
               <div class="bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-400 h-2 rounded-full transition-all duration-500" style="width: {{ min(100, $persen) }}%;"></div>
@@ -159,12 +161,12 @@
           </div>
         </div>
 
-        <!-- Tombol Aksi (Tampilkan QR & Rekap) -->
+        <!-- Tombol Aksi: text-xs font-semibold -->
         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
           <a 
             href="{{ route('layar-qr', $k->id_kegiatan) }}" 
             target="_blank"
-            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0a0f1c] hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition"
+            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0a0f1c] hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition"
           >
             <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -175,7 +177,7 @@
 
           <a 
             href="{{ route('rekap.index', $k->id_kegiatan) }}" 
-            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200 transition"
+            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold border border-blue-200 transition"
           >
             <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10"/>
@@ -199,7 +201,7 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- 4. MODAL DESKTOP: BUAT KEGIATAN BARU                    -->
+  <!-- 4. MODAL DIALOG: BUAT KEGIATAN BARU                     -->
   <!-- ======================================================== -->
   <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity hidden">
     <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto border border-slate-100">
