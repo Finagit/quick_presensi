@@ -60,3 +60,4 @@ QuickPresensi adalah sistem pencatatan kehadiran modern berbasis web yang mengom
 
 ## 📄 Lisensi
 Hak Cipta &copy; 2026 QuickPresensi. Dikembangkan untuk efisiensi presensi digital kegiatan & institusi.
+
