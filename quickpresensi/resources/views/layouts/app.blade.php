@@ -57,40 +57,50 @@
 
   @yield('styles')
 </head>
-<body class="bg-[#F6F8FC] text-slate-800 antialiased flex justify-center min-h-screen">
+<body class="bg-[#F0F4FA] text-slate-800 antialiased flex justify-center min-h-screen">
 
-  <!-- Mobile Viewport Container (Maksimal 430px) -->
-  <main class="w-full max-w-[430px] bg-[#F8FAFD] min-h-screen flex flex-col justify-between shadow-2xl relative pb-20">
+  <!-- Responsive Container (HP s/d Desktop max-w-5xl) -->
+  <main class="w-full max-w-5xl bg-[#F8FAFD] min-h-screen flex flex-col justify-between shadow-xl relative pb-20 border-x border-slate-200/60">
 
     <!-- ======================================================== -->
     <!-- TOP APP BAR                                             -->
     <!-- ======================================================== -->
-    <header class="flex items-center justify-between px-5 pt-4 pb-3 bg-white/80 backdrop-blur-md sticky top-0 z-30 border-b border-slate-100">
-      <div class="flex items-center gap-2.5">
-        <img src="{{ asset('img/logo.png') }}" alt="Logo QuickPresensi" class="w-10 h-10 object-contain drop-shadow-sm">
+    <header class="flex items-center justify-between px-5 sm:px-8 pt-4 pb-3.5 bg-white/90 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200/70 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-1 flex items-center justify-center shrink-0">
+          <img src="{{ asset('img/logo.png') }}" alt="Logo KuickPresensi" class="w-full h-full object-contain drop-shadow-sm">
+        </div>
         <div>
-          <h1 class="text-base font-extrabold text-[#0B1E48] leading-tight">QuickPresensi</h1>
-          <p class="text-xs text-slate-400 font-medium -mt-0.5">@yield('subtitle', 'Scanner')</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-black text-[#0B1E48] tracking-tight leading-tight">KuickPresensi</h1>
+            <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-700 text-[10px] font-bold">Peserta</span>
+          </div>
+          <p class="text-xs text-slate-400 font-medium">@yield('subtitle', 'Presensi Scanner QR')</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         @auth
-          <span class="flex items-center gap-1 px-2.5 py-1 rounded-full {{ Auth::user()->role === 'admin' ? 'bg-[#E8EEFF] text-[#2563EB]' : 'bg-emerald-50 text-emerald-700' }} text-[11px] font-bold">
-            <span class="w-1.5 h-1.5 rounded-full {{ Auth::user()->role === 'admin' ? 'bg-[#2563EB]' : 'bg-emerald-500' }}"></span>
+          <div class="hidden sm:flex flex-col text-right">
+            <span class="text-xs font-bold text-slate-800 leading-tight">{{ Auth::user()->name }}</span>
+            <span class="text-[10px] font-semibold text-cyan-600">{{ Auth::user()->email }}</span>
+          </div>
+
+          <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full {{ Auth::user()->role === 'admin' || Auth::user()->role === 'superadmin' ? 'bg-[#E8EEFF] text-[#2563EB]' : 'bg-emerald-50 text-emerald-700' }} text-[11px] font-bold border border-emerald-200/60">
+            <span class="w-2 h-2 rounded-full {{ Auth::user()->role === 'admin' || Auth::user()->role === 'superadmin' ? 'bg-[#2563EB]' : 'bg-emerald-500 animate-pulse' }}"></span>
             {{ ucfirst(Auth::user()->role) }}
           </span>
 
           <form action="{{ route('logout') }}" method="POST" class="inline">
             @csrf
-            <button type="submit" title="Logout dari Aplikasi" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 flex items-center justify-center shadow-sm transition">
+            <button type="submit" title="Logout dari Aplikasi" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 flex items-center justify-center shadow-sm transition cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
               </svg>
             </button>
           </form>
         @else
-          <a href="{{ route('login') }}" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0B1E48] text-white text-xs font-bold shadow-sm">
+          <a href="{{ route('login') }}" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1E48] text-white text-xs font-bold shadow-sm hover:bg-[#132d69] transition">
             Login
           </a>
         @endauth
@@ -98,14 +108,14 @@
     </header>
 
     <!-- Content Section -->
-    <div class="px-4 py-3.5 space-y-3.5 flex-1 overflow-y-auto">
+    <div class="px-4 sm:px-8 py-5 space-y-6 flex-1">
       @yield('content')
     </div>
 
     <!-- ======================================================== -->
     <!-- BOTTOM NAVIGATION BAR (Disesuaikan Berdasarkan Role)     -->
     <!-- ======================================================== -->
-    <nav class="fixed bottom-0 max-w-[430px] w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-3 py-2 flex items-center justify-around z-40">
+    <nav class="fixed bottom-0 max-w-5xl w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 py-2.5 flex items-center justify-around z-40 shadow-lg">
       @auth
         @if(Auth::user()->role === 'peserta')
           <!-- Khusus Peserta: Hanya Scanner -->

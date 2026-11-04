@@ -1,275 +1,547 @@
 @extends('layouts.app')
 
-@section('title', 'QuickPresensi - Scanner')
-@section('subtitle', 'Scanner')
+@section('title', 'KuickPresensi - Scanner Presensi Peserta')
+@section('subtitle', 'Scanner & Presensi Mandiri')
+
+@section('styles')
+  <style>
+    @keyframes scanLaser {
+      0%, 100% { top: 6%; opacity: 0.9; }
+      50% { top: 92%; opacity: 0.9; }
+    }
+    .animate-scan-laser {
+      animation: scanLaser 2.6s ease-in-out infinite;
+    }
+    #qr-reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      border-radius: 1.25rem !important;
+    }
+    #qr-reader {
+      border: none !important;
+    }
+  </style>
+@endsection
 
 @section('content')
-  <!-- ======================================================== -->
-  <!-- 1. CARD INFO KEGIATAN AKTIF                             -->
-  <!-- ======================================================== -->
-  <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100/80 relative overflow-hidden">
-    <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-slate-50 pointer-events-none"></div>
 
-    <div class="relative z-10 space-y-2">
-      <!-- Status & Waktu Pill -->
-      <div class="flex items-center justify-between">
-        @if($kegiatan && $kegiatan->status_kegiatan === 'aktif')
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#D1FAE5] text-[#059669]">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#059669] animate-pulse"></span>
-            Berlangsung
-          </span>
-        @else
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500">
-            Selesai / Nonaktif
-          </span>
-        @endif
+  <!-- ======================================================== -->
+  <!-- 1. SAPAAN PESERTA (DINAMIS DARI USER / SESI BACKEND)     -->
+  <!-- ======================================================== -->
+  <section class="bg-gradient-to-r from-[#0B1E48] via-[#0f2861] to-[#0B1E48] rounded-2xl p-4 sm:p-5 text-white shadow-md border border-cyan-500/20 relative overflow-hidden">
+    <!-- Ornamen Aksen Cyan Halus -->
+    <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-cyan-500/10 blur-xl pointer-events-none"></div>
+    <div class="absolute right-12 -bottom-10 w-24 h-24 rounded-full bg-blue-500/15 blur-lg pointer-events-none"></div>
 
-        <div class="flex items-center gap-1 text-xs text-slate-500 font-medium">
-          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
-          </svg>
-          <span>
-            {{ $kegiatan ? \Carbon\Carbon::parse($kegiatan->waktu_mulai)->format('H:i') . ' - ' . \Carbon\Carbon::parse($kegiatan->waktu_selesai)->format('H:i') . ' WIB' : '09:00 - 12:00 WIB' }}
+    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/30">
+            ● Presensi Digital
+          </span>
+          <span class="text-xs text-slate-300">
+            {{ \Carbon\Carbon::now()->isoFormat('dddd, D MMMM Y') }}
           </span>
         </div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+          Halo, <span class="text-cyan-400">{{ Auth::check() ? Auth::user()->name : 'Peserta' }}</span> 👋
+        </h2>
+        <p class="text-xs text-slate-300 leading-relaxed max-w-xl">
+          Selamat datang di sesi presensi kegiatan. Silakan arahkan kamera Anda ke QR Code acara atau gunakan opsi input NIM mandiri di bawah.
+        </p>
       </div>
 
-      <!-- Judul Acara -->
-      <h2 class="text-base font-bold text-[#0B1E48] leading-snug">
-        {{ $kegiatan->nama_kegiatan ?? 'Belum ada kegiatan aktif' }}
-      </h2>
-
-      <!-- Lokasi & Sesi -->
-      <div class="flex items-center gap-1.5 text-xs text-slate-500">
-        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
-        <span class="truncate">{{ $kegiatan->lokasi_nama ?? 'Auditorium Gedung Rektorat Lt. 3' }}</span>
-      </div>
+      @auth
+        <div class="shrink-0 bg-white/10 backdrop-blur-md rounded-xl p-2.5 sm:p-3 border border-white/15 text-right hidden sm:block">
+          <div class="text-[11px] font-bold text-white">{{ Auth::user()->email }}</div>
+          <div class="text-[10px] text-cyan-300 font-semibold">{{ Auth::user()->instansi ?? 'Peserta Terverifikasi' }}</div>
+        </div>
+      @endauth
     </div>
   </section>
 
   <!-- ======================================================== -->
-  <!-- 2. CAMERA SCANNER CONTAINER                             -->
-  <!-- ======================================================== -->
-  <section class="bg-[#1E2538] rounded-3xl p-3.5 text-white shadow-lg border border-slate-700/40 relative">
-    
-    <div id="camera-container" class="relative w-full aspect-square rounded-2xl bg-[#0F1422] overflow-hidden flex items-center justify-center border border-slate-700/50">
-      
-      <!-- Penampung Kamera html5-qrcode -->
-      <div id="qr-reader" class="absolute inset-0 w-full h-full object-cover"></div>
-
-      <!-- Pola Grid Background -->
-      <div class="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#60A5FA_1px,transparent_1px)] [background-size:16px_16px]"></div>
-
-      <!-- Faint QR Code Placeholder -->
-      <svg class="w-32 h-32 text-slate-600/50 pointer-events-none" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v2h-2v-2zm2 2h2v2h-2v-2zm3 2h2v2h-2v-2zm-5 2h2v2h-2v-2zm2 2h5v2h-5v-2z"/>
-      </svg>
-
-      <!-- Corner Brackets -->
-      <div class="absolute top-6 left-6 w-8 h-8 border-t-2 border-l-2 border-[#5EEAD4] rounded-tl-md pointer-events-none"></div>
-      <div class="absolute top-6 right-6 w-8 h-8 border-t-2 border-r-2 border-[#5EEAD4] rounded-tr-md pointer-events-none"></div>
-      <div class="absolute bottom-12 left-6 w-8 h-8 border-b-2 border-l-2 border-[#5EEAD4] rounded-bl-md pointer-events-none"></div>
-      <div class="absolute bottom-12 right-6 w-8 h-8 border-b-2 border-r-2 border-[#5EEAD4] rounded-br-md pointer-events-none"></div>
-
-      <!-- Laser Scanner Line -->
-      <div class="absolute left-6 right-6 h-[2px] bg-gradient-to-r from-transparent via-[#5EEAD4] to-transparent shadow-[0_0_12px_#5EEAD4] animate-scan-laser pointer-events-none"></div>
-
-      <!-- Kontrol Bottom Overlay (Pill Instruksi & Tombol Flash) -->
-      <div class="absolute bottom-3.5 z-10 flex items-center justify-between gap-2 px-3.5 w-full">
-        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-sm border border-slate-700/60 text-[11px] font-medium text-slate-200">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-          <span>Arahkan kamera ke QR Code</span>
-        </div>
-
-        <!-- Tombol Flash Glassmorphism -->
-        <button 
-          type="button" 
-          id="btnToggleFlash" 
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 backdrop-blur-md border border-white/20 text-amber-300 text-[11px] font-semibold shadow-sm transition-all duration-200 cursor-pointer"
-          title="Nyalakan / Matikan Senter"
-        >
-          <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          <span id="textFlash">Flash</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================================================== -->
-  <!-- 3. CONTAINER ILUSTRASI ABSENSI ESTETIK                  -->
-  <!-- ======================================================== -->
-  <div class="w-full overflow-hidden rounded-2xl shadow-sm border border-slate-200/80 bg-white p-2">
-    <img 
-      src="{{ asset('img/attendance-illustration.svg') }}" 
-      alt="Ilustrasi Absensi" 
-      class="w-full h-auto object-cover rounded-xl mt-4"
-    />
-  </div>
-
-  <!-- ======================================================== -->
-  <!-- 4. ALERT STATUS HASIL PRESENSI                           -->
+  <!-- 2. STATUS HASIL PRESENSI (NOTIFIKASI DARI SESI BACKEND)  -->
   <!-- ======================================================== -->
   @if(session('presensi_sukses'))
-    <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-emerald-200 space-y-2.5 relative animate-fade-in">
-      <div class="flex items-start justify-between">
-        <div class="flex items-start gap-2.5">
-          <div class="w-9 h-9 rounded-full bg-[#6EE7B7] flex items-center justify-center shrink-0 mt-0.5">
-            <svg class="w-5 h-5 text-[#0B1E48]" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+    <section class="bg-emerald-50 border-2 border-emerald-400/60 rounded-2xl p-4 text-emerald-950 shadow-md space-y-3 animate-fade-in relative overflow-hidden">
+      <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-emerald-200/40 pointer-events-none"></div>
+
+      <div class="relative z-10 flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
             </svg>
           </div>
-          <div>
-            <h3 class="text-sm font-extrabold text-[#0B1E48] leading-tight">Presensi Berhasil!</h3>
-            <p class="text-xs text-slate-500 font-medium">{{ session('presensi_sukses.nama') }} • {{ session('presensi_sukses.nim') }}</p>
-            @if(!empty(session('presensi_sukses.jarak')))
-              <p class="text-[11px] text-emerald-600 font-semibold mt-0.5 flex items-center gap-1">
-                <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-                Jarak: {{ session('presensi_sukses.jarak') }} (Radius Aman)
-              </p>
-            @endif
+          <div class="space-y-0.5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-200/80 text-emerald-900">
+              ✓ {{ session('presensi_sukses.status_label') ?? 'Tepat Waktu' }}
+            </div>
+            <h3 class="text-base font-extrabold text-emerald-950 leading-tight">Presensi Berhasil Dicatat!</h3>
+            <p class="text-xs text-emerald-800 font-medium">
+              <strong class="font-bold text-emerald-950">{{ session('presensi_sukses.nama') }}</strong> 
+              (NIM: {{ session('presensi_sukses.nim') }})
+            </p>
           </div>
+        </div>
+
+        <div class="text-right shrink-0">
+          <span class="text-xs font-black font-mono text-emerald-900 bg-white/70 px-2.5 py-1 rounded-lg border border-emerald-300/50 block">
+            {{ session('presensi_sukses.waktu') }}
+          </span>
         </div>
       </div>
 
-      <div class="flex items-center justify-between pt-1 border-t border-slate-50">
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#D1FAE5] text-[#059669]">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-          </svg>
-          {{ session('presensi_sukses.status_label') ?? 'Tepat Waktu' }}
-        </span>
-        <span class="text-xs font-bold text-[#0B1E48] tracking-tight">{{ session('presensi_sukses.waktu') }}</span>
-      </div>
+      @if(!empty(session('presensi_sukses.jarak')))
+        <div class="pt-2 border-t border-emerald-200/80 flex items-center justify-between text-xs text-emerald-800">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>Verifikasi Geofencing: <strong>{{ session('presensi_sukses.jarak') }}</strong></span>
+          </span>
+          <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">
+            Radius Valid
+          </span>
+        </div>
+      @endif
     </section>
   @endif
 
   @if(session('presensi_gagal'))
-    <section class="bg-red-50 rounded-2xl p-3.5 shadow-sm border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2.5 animate-fade-in">
-      <div class="w-6 h-6 rounded-full bg-red-100 flex items-center justify-center shrink-0 mt-0.5">
-        <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
-        </svg>
-      </div>
-      <div>
-        <h4 class="font-bold text-red-800">Validasi Presensi Gagal</h4>
-        <p class="text-red-700 text-[11px] font-medium leading-relaxed">{{ session('presensi_gagal') }}</p>
+    <section class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 text-rose-950 shadow-md space-y-2 animate-fade-in relative overflow-hidden">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-200 text-rose-900">
+            Peringatan Validasi
+          </div>
+          <h3 class="text-sm sm:text-base font-bold text-rose-950 leading-tight">Presensi Tidak Berhasil</h3>
+          <p class="text-xs text-rose-800 leading-relaxed font-medium">
+            {{ session('presensi_gagal') }}
+          </p>
+        </div>
       </div>
     </section>
   @endif
 
   <!-- ======================================================== -->
-  <!-- 5. KARTU INPUT MANUAL NIM & VERIFIKASI MANDIRI          -->
+  <!-- 3. MAIN GRID (RESPONSIF: 1 KOLOM HP, 2 KOLOM DESKTOP)   -->
   <!-- ======================================================== -->
-  <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100/90 space-y-3">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
-          </svg>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- ======================================================== -->
+    <!-- KOLOM KIRI (DESKTOP: 5 KOLOM) - INFO KEGIATAN & PANDUAN -->
+    <!-- ======================================================== -->
+    <div class="lg:col-span-5 space-y-5">
+      
+      <!-- KARTU INFORMASI KEGIATAN AKTIF -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4 relative overflow-hidden">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Informasi Kegiatan</span>
+          
+          @if($kegiatan && $kegiatan->status_kegiatan === 'aktif')
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Sesi Sedang Aktif
+            </span>
+          @else
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+              ● Sesi Selesai / Ditutup
+            </span>
+          @endif
         </div>
-        <h3 class="text-sm font-bold text-[#0B1E48]">Input NIM & Verifikasi Mandiri</h3>
-      </div>
-      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8EEFF] text-[#2563EB]">
-        Khusus Peserta
-      </span>
+
+        <div class="space-y-2">
+          <div class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-[#2563EB] border border-blue-100">
+            {{ $kegiatan->kategori ?? 'Umum' }}
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-[#0B1E48] leading-snug">
+            {{ $kegiatan->nama_kegiatan ?? 'Belum ada kegiatan yang diterbitkan' }}
+          </h3>
+        </div>
+
+        <!-- Detail Jadwal & Lokasi -->
+        <div class="space-y-2.5 text-xs text-slate-600 pt-1">
+          <!-- Waktu Acara -->
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-slate-800">
+                {{ $kegiatan ? substr($kegiatan->waktu_mulai, 0, 5) . ' - ' . substr($kegiatan->waktu_selesai ?? 'Selesai', 0, 5) . ' WIB' : '09:00 - 12:00 WIB' }}
+              </div>
+              <div class="text-[11px] text-slate-400">
+                {{ $kegiatan && $kegiatan->tanggal_kegiatan ? \Carbon\Carbon::parse($kegiatan->tanggal_kegiatan)->isoFormat('dddd, D MMMM Y') : 'Jadwal Hari Ini' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Lokasi / Ruangan & Link Google Maps -->
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </div>
+              <div class="truncate">
+                <div class="font-bold text-slate-800 truncate" title="{{ $kegiatan->lokasi_nama ?? 'Auditorium' }}">
+                  {{ $kegiatan->lokasi_nama ?? 'Auditorium Gedung Rektorat Lt. 3' }}
+                </div>
+                <div class="text-[10px] text-slate-400">Lokasi Fisik Kegiatan</div>
+              </div>
+            </div>
+
+            @php
+              $hasCoords = $kegiatan && !empty($kegiatan->latitude) && !empty($kegiatan->longitude);
+              $mapsUrl = $hasCoords 
+                ? "https://www.google.com/maps?q={$kegiatan->latitude},{$kegiatan->longitude}"
+                : "https://www.google.com/maps/search/?api=1&query=" . urlencode($kegiatan->lokasi_nama ?? 'Indonesia');
+            @endphp
+            <a 
+              href="{{ $mapsUrl }}" 
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold {{ $hasCoords ? 'bg-cyan-50 text-cyan-700 hover:bg-cyan-100 border border-cyan-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }} transition shrink-0"
+              title="Buka titik koordinat di Google Maps"
+            >
+              <svg class="w-3 h-3 {{ $hasCoords ? 'text-cyan-600' : 'text-slate-500' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+              <span>Maps</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Okupansi Kehadiran Terkini -->
+        @php
+          $hadirCount = $kegiatan ? ($kegiatan->presensi_count ?? $kegiatan->presensi()->count()) : 0;
+          $kuota = $kegiatan ? $kegiatan->kuota_peserta : 200;
+          $persenOkupansi = $kuota > 0 ? round(($hadirCount / $kuota) * 100) : 0;
+        @endphp
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500 font-medium">Okupansi Kehadiran:</span>
+            <span class="font-bold text-[#0B1E48]">{{ $hadirCount }} / {{ $kuota }} Hadir ({{ $persenOkupansi }}%)</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-400 h-2 rounded-full transition-all duration-500" style="width: {{ min(100, $persenOkupansi) }}%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PETUNJUK CARA SCAN QR (1-2-3-4) -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Petunjuk Presensi QR</span>
+        </h4>
+
+        <div class="space-y-2.5 text-xs text-slate-600">
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
+            <p>Berikan izin akses kamera saat diminta oleh browser perangkat Anda.</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
+            <p>Arahkan kamera ke layar QR Code dinamis yang ditampilkan panitia di proyektor.</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
+            <p>Sistem otomatis memverifikasi kecocokan token presensi dan sensor jarak radius GPS.</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold flex items-center justify-center shrink-0 text-[11px]">4</span>
+            <p>Jika kamera bermasalah, Anda dapat menggunakan tombol <strong>Input Manual</strong> dengan memasukkan NIM.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANDUAN BANTUAN JIKA KAMERA BERMASALAH (ACCORDION) -->
+      <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <button 
+          type="button" 
+          onclick="toggleHelpBox()" 
+          class="w-full flex items-center justify-between text-left text-xs font-bold text-[#0B1E48] hover:text-cyan-700 transition cursor-pointer"
+        >
+          <span class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 font-bold">?</span>
+            <span>Bantuan Jika Kamera Mengalami Kendala</span>
+          </span>
+          <svg id="arrowHelp" class="w-4 h-4 text-slate-400 transform transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+
+        <div id="contentHelp" class="hidden pt-2 border-t border-slate-100 text-xs text-slate-600 space-y-2.5">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+            <div class="font-bold text-slate-800">1. Kamera Gelap / Izin Ditolak?</div>
+            <p class="text-[11px] text-slate-500">Klik ikon gembok/setelan di samping bilah alamat (URL) browser, lalu ubah izin Kamera menjadi <strong>"Izinkan (Allow)"</strong> dan muat ulang halaman.</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+            <div class="font-bold text-slate-800">2. QR Code Sulit Terbaca?</div>
+            <p class="text-[11px] text-slate-500">Gunakan tombol <strong>Flash/Senter</strong> pada tampilan kamera, atau sesuaikan jarak kamera sekitar 30 - 50 cm dari layar.</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+            <div class="font-bold text-slate-800">3. Perangkat Tidak Memiliki Kamera?</div>
+            <p class="text-[11px] text-slate-500">Gunakan formulir <strong>Input NIM Mandiri</strong> di samping kanan/bawah. Data kehadiran Anda akan tetap tercatat sah.</p>
+          </div>
+        </div>
+      </section>
+
     </div>
 
-    <p class="text-xs text-slate-400 font-normal leading-relaxed">
-      Alternatif presensi manual jika kamera mengalami kendala.
-    </p>
-
-    <form action="{{ route('presensi.store') }}" method="POST" class="space-y-3" id="formPresensi">
-      @csrf
-      <input type="hidden" name="id_kegiatan" value="{{ $kegiatan->id_kegiatan ?? '' }}">
-      <input type="hidden" name="qr_token" id="inputQrToken" value="{{ $kegiatan->qr_token ?? '' }}">
-      <input type="hidden" name="latitude" id="inputLatitude" value="">
-      <input type="hidden" name="longitude" id="inputLongitude" value="">
-
-      <div class="space-y-1">
-        <label class="block text-xs font-bold text-[#0B1E48]">NIM Mahasiswa <span class="text-rose-500">*</span></label>
-        <div class="relative">
-          <input 
-            type="text" 
-            name="nim"
-            required
-            placeholder="Masukkan NIM Anda (contoh: 2110511042)"
-            value="{{ old('nim') }}"
-            class="w-full bg-[#F5F7FC] border border-slate-200/80 rounded-xl px-4 py-3 text-sm font-semibold text-[#0B1E48] focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition"
-          />
-          <div class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
-            </svg>
+    <!-- ======================================================== -->
+    <!-- KOLOM KANAN (DESKTOP: 7 KOLOM) - SCANNER & INPUT MANUAL -->
+    <!-- ======================================================== -->
+    <div class="lg:col-span-7 space-y-5">
+      
+      <!-- ================= CAMERA SCANNER BOX ================= -->
+      <section class="bg-gradient-to-br from-[#0c1836] via-[#102047] to-[#08122c] rounded-3xl p-4 sm:p-5 text-white shadow-xl border border-cyan-500/30 relative">
+        
+        <!-- Header Kamera & Status Bar -->
+        <div class="flex items-center justify-between pb-3 border-b border-slate-700/60 mb-3 gap-2">
+          
+          <!-- Indikator Status Kamera -->
+          <div id="cameraStatusBadge" class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-700 text-xs font-semibold text-slate-200">
+            <span id="cameraStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            <span id="cameraStatusText">Memulai Kamera...</span>
           </div>
-        </div>
-      </div>
 
-      <div class="space-y-1">
-        <label class="block text-xs font-bold text-[#0B1E48]">Nama Mahasiswa</label>
-        <div class="relative">
-          <input 
-            type="text" 
-            name="nama"
-            placeholder="Masukkan Nama Mahasiswa (contoh: Zidan)"
-            value="{{ old('nama') }}"
-            class="w-full bg-[#F5F7FC] border border-slate-200/80 rounded-xl px-4 py-3 text-sm font-semibold text-[#0B1E48] focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition"
-          />
-          <div class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-            </svg>
+          <!-- Indikator Status GPS Anti-Curang -->
+          <div id="gpsStatusContainer" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-700 text-[11px] font-semibold text-slate-300">
+            <span id="gpsIndicator" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="gpsStatusText">Mengunci GPS...</span>
           </div>
-        </div>
-      </div>
 
-      <button 
-        type="submit" 
-        id="btnSubmitManual"
-        class="w-full bg-[#0B1E48] hover:bg-[#132d69] active:scale-[0.98] text-white text-sm font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-950/20 transition duration-150"
-      >
-        <svg class="w-4 h-4 text-white rotate-45 -mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
-        </svg>
-        Kirim Presensi
-      </button>
-    </form>
-  </section>
+        </div>
+
+        <!-- Viewport Kamera Scanner -->
+        <div id="camera-container" class="relative w-full aspect-square sm:aspect-[4/3] rounded-2xl bg-[#040817] overflow-hidden flex items-center justify-center border border-cyan-500/30 shadow-inner">
+          
+          <!-- Elemen Target HTML5-QRCODE -->
+          <div id="qr-reader" class="absolute inset-0 w-full h-full object-cover"></div>
+
+          <!-- Latar Pola Grid Halus -->
+          <div class="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#22d3ee_1px,transparent_1px)] [background-size:18px_18px]"></div>
+
+          <!-- Ikon Placeholder Scanner saat Kamera Belum Aktif -->
+          <div id="cameraPlaceholder" class="flex flex-col items-center justify-center text-center p-6 space-y-3 pointer-events-none z-0">
+            <div class="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center">
+              <svg class="w-8 h-8 text-cyan-400 animate-pulse" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="2"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="2"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="2"/>
+                <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h3v1h-3zM20 14h1v3h-1z"/>
+              </svg>
+            </div>
+            <p class="text-xs text-slate-400 font-medium">Arahkan kamera ke QR Code di layar utama</p>
+          </div>
+
+          <!-- Neon Cyan Corner Brackets -->
+          <div class="absolute top-5 left-5 w-9 h-9 border-t-2 border-l-2 border-cyan-400 rounded-tl-lg pointer-events-none shadow-[0_0_10px_rgba(34,211,238,0.7)]"></div>
+          <div class="absolute top-5 right-5 w-9 h-9 border-t-2 border-r-2 border-cyan-400 rounded-tr-lg pointer-events-none shadow-[0_0_10px_rgba(34,211,238,0.7)]"></div>
+          <div class="absolute bottom-14 left-5 w-9 h-9 border-b-2 border-l-2 border-cyan-400 rounded-bl-lg pointer-events-none shadow-[0_0_10px_rgba(34,211,238,0.7)]"></div>
+          <div class="absolute bottom-14 right-5 w-9 h-9 border-b-2 border-r-2 border-cyan-400 rounded-br-lg pointer-events-none shadow-[0_0_10px_rgba(34,211,238,0.7)]"></div>
+
+          <!-- Laser Scanner Line Cyan Berkilau -->
+          <div class="absolute left-6 right-6 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_15px_#22d3ee] animate-scan-laser pointer-events-none z-10"></div>
+
+          <!-- Overlay Kontrol Bawah (Tombol Ganti Kamera & Tombol Flash) -->
+          <div class="absolute bottom-3.5 z-20 flex items-center justify-between gap-2 px-4 w-full">
+            
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 backdrop-blur-md border border-slate-700/80 text-[11px] font-semibold text-slate-200 shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+              <span>Arahkan ke QR Code</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <!-- Tombol Ganti Kamera (Depan / Belakang) -->
+              <button 
+                type="button" 
+                id="btnSwitchCamera"
+                onclick="switchCamera()"
+                class="hidden flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 backdrop-blur-md border border-white/20 text-cyan-300 text-[11px] font-semibold transition cursor-pointer"
+                title="Ganti Lensa Kamera"
+              >
+                <svg class="w-3.5 h-3.5 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Putar</span>
+              </button>
+
+              <!-- Tombol Flash Senter -->
+              <button 
+                type="button" 
+                id="btnToggleFlash" 
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 backdrop-blur-md border border-white/20 text-amber-300 text-[11px] font-semibold shadow-sm transition-all duration-200 cursor-pointer"
+                title="Nyalakan / Matikan Senter"
+              >
+                <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span id="textFlash">Flash</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400 px-1">
+          <span>Teknologi Pemindai QR KuickPresensi Real-time</span>
+          <span class="text-cyan-400 font-semibold">Toleransi Radius: 50 Meter</span>
+        </div>
+
+      </section>
+
+      <!-- ================= KARTU INPUT PRESENSI MANUAL ================= -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center font-bold">
+              <svg class="w-4 h-4 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-[#0B1E48]">Presensi Mandiri (Input Manual)</h3>
+              <p class="text-[11px] text-slate-400">Gunakan jika kamera perangkat bermasalah atau buram</p>
+            </div>
+          </div>
+
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#E8EEFF] text-[#2563EB]">
+            Alternatif Resmi
+          </span>
+        </div>
+
+        <form action="{{ route('presensi.store') }}" method="POST" class="space-y-3.5" id="formPresensi">
+          @csrf
+          <input type="hidden" name="id_kegiatan" value="{{ $kegiatan->id_kegiatan ?? '' }}">
+          <input type="hidden" name="qr_token" id="inputQrToken" value="{{ $kegiatan->qr_token ?? '' }}">
+          <input type="hidden" name="latitude" id="inputLatitude" value="">
+          <input type="hidden" name="longitude" id="inputLongitude" value="">
+
+          <!-- Input NIM -->
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#0B1E48]">
+              Nomor Induk Mahasiswa (NIM) <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <input 
+                type="text" 
+                name="nim"
+                id="inputNim"
+                required
+                placeholder="Contoh: 2110511042"
+                value="{{ old('nim', Auth::check() && Auth::user()->role === 'peserta' ? (Auth::user()->username ?? '') : '') }}"
+                class="w-full bg-[#F5F7FC] border border-slate-200/90 rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold text-[#0B1E48] focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition"
+              />
+              <div class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input Nama -->
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#0B1E48]">
+              Nama Lengkap Peserta
+            </label>
+            <div class="relative">
+              <input 
+                type="text" 
+                name="nama"
+                id="inputNama"
+                placeholder="Contoh: Muhammad Zidan"
+                value="{{ old('nama', Auth::check() ? Auth::user()->name : '') }}"
+                class="w-full bg-[#F5F7FC] border border-slate-200/90 rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold text-[#0B1E48] focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition"
+              />
+              <div class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Submit Presensi Manual -->
+          <button 
+            type="submit" 
+            id="btnSubmitManual"
+            class="w-full bg-[#0B1E48] hover:bg-[#132d69] active:scale-[0.99] text-white text-xs sm:text-sm font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-950/20 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-cyan-400 rotate-45 -mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+            <span>Kirim Presensi Kehadiran</span>
+          </button>
+        </form>
+      </section>
+
+    </div>
+
+  </div>
+
 @endsection
 
 @section('scripts')
+  <!-- Library HTML5-QRCODE CDN -->
   <script src="https://unpkg.com/html5-qrcode"></script>
+
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       const presensiForm = document.getElementById('formPresensi');
-      const nimInput = document.querySelector('input[name="nim"]');
+      const nimInput = document.getElementById('inputNim');
       const tokenInput = document.getElementById('inputQrToken');
       const inputLat = document.getElementById('inputLatitude');
       const inputLon = document.getElementById('inputLongitude');
 
-      const gpsStatusText = document.getElementById('gps-status-text');
-      const gpsIndicator = document.getElementById('gps-indicator');
+      const cameraStatusDot = document.getElementById('cameraStatusDot');
+      const cameraStatusText = document.getElementById('cameraStatusText');
+      const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+
+      const gpsStatusText = document.getElementById('gpsStatusText');
+      const gpsIndicator = document.getElementById('gpsIndicator');
+
+      const btnToggleFlash = document.getElementById('btnToggleFlash');
+      const textFlash = document.getElementById('textFlash');
+      const btnSwitchCamera = document.getElementById('btnSwitchCamera');
+
+      let html5QrCode = null;
+      let availableCameras = [];
+      let currentCameraIndex = 0;
+      let isFlashOn = false;
 
       // ========================================================
-      // 1. FUNGSI SENSOR GPS (OTOMATIS DI LATAR BELAKANG)
+      // 1. SENSOR GPS OTOMATIS DI LATAR BELAKANG
       // ========================================================
       function requestUserLocation(onSuccess, onError) {
         if (!navigator.geolocation) {
-          if (gpsStatusText) gpsStatusText.textContent = "Browser tidak mendukung GPS";
+          if (gpsStatusText) gpsStatusText.textContent = "Browser tanpa GPS";
+          if (gpsIndicator) gpsIndicator.className = "w-2 h-2 rounded-full bg-rose-500";
           if (onError) onError({ message: "Geolocation tidak didukung" });
           return;
         }
 
-        if (gpsStatusText) gpsStatusText.textContent = "Mengunci koordinat GPS...";
-        if (gpsIndicator) gpsIndicator.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping";
+        if (gpsStatusText) gpsStatusText.textContent = "Mengunci GPS...";
+        if (gpsIndicator) gpsIndicator.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
 
         navigator.geolocation.getCurrentPosition(
           (position) => {
@@ -279,21 +551,21 @@
             inputLat.value = lat;
             inputLon.value = lon;
 
-            if (gpsStatusText) gpsStatusText.textContent = "Anti-Curang: GPS Aktif (Batas 50m)";
-            if (gpsIndicator) gpsIndicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+            if (gpsStatusText) gpsStatusText.textContent = "GPS Aktif (Batas 50m)";
+            if (gpsIndicator) gpsIndicator.className = "w-2 h-2 rounded-full bg-emerald-400";
 
             if (onSuccess) onSuccess(lat, lon);
           },
           (error) => {
-            let errorMsg = "Gagal mengambil lokasi GPS.";
+            let errorMsg = "Sinyal GPS belum terkunci.";
             if (error.code === error.PERMISSION_DENIED) {
-              errorMsg = "Akses lokasi ditolak! Izin GPS wajib diaktifkan untuk presensi.";
+              errorMsg = "Izin GPS ditolak browser.";
             } else if (error.code === error.TIMEOUT) {
-              errorMsg = "Waktu pencarian sinyal GPS habis.";
+              errorMsg = "Pencarian GPS timeout.";
             }
 
-            if (gpsStatusText) gpsStatusText.textContent = "Anti-Curang: Akses GPS Ditolak / Nonaktif";
-            if (gpsIndicator) gpsIndicator.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+            if (gpsStatusText) gpsStatusText.textContent = errorMsg;
+            if (gpsIndicator) gpsIndicator.className = "w-2 h-2 rounded-full bg-rose-500";
 
             if (onError) onError(error, errorMsg);
           },
@@ -305,17 +577,17 @@
         );
       }
 
-      // Otomatisasi: Mengambil lokasi GPS di latar belakang saat halaman dimuat
+      // Jalankan permintaan lokasi GPS secara otomatis saat membuka halaman
       requestUserLocation();
 
-      // Terus perbarui koordinat di latar belakang jika perangkat berpindah posisi
+      // Perbarui posisi GPS jika pengguna bergerak
       if (navigator.geolocation) {
         navigator.geolocation.watchPosition(
           (position) => {
             inputLat.value = position.coords.latitude;
             inputLon.value = position.coords.longitude;
-            if (gpsStatusText) gpsStatusText.textContent = "Anti-Curang: GPS Aktif (Batas 50m)";
-            if (gpsIndicator) gpsIndicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+            if (gpsStatusText) gpsStatusText.textContent = "GPS Aktif (Batas 50m)";
+            if (gpsIndicator) gpsIndicator.className = "w-2 h-2 rounded-full bg-emerald-400";
           },
           (err) => {},
           { enableHighAccuracy: true, maximumAge: 10000 }
@@ -323,11 +595,11 @@
       }
 
       // ========================================================
-      // 2. SUBMIT FORM MANUAL NIM (VERIFIKASI GPS OTOMATIS)
+      // 2. SUBMIT FORM MANUAL NIM
       // ========================================================
       if (presensiForm) {
         presensiForm.addEventListener('submit', function(e) {
-          // Jika koordinat belum terisi otomatis, minta ulang sebelum submit
+          // Jika koordinat belum terisi otomatis, coba minta lagi sebelum submit
           if (!inputLat.value || !inputLon.value) {
             e.preventDefault();
             requestUserLocation(
@@ -335,7 +607,10 @@
                 presensiForm.submit();
               },
               (err, msg) => {
-                alert(`Peringatan Anti-Curang:\n${msg || 'Izin lokasi wajib diaktifkan.'}`);
+                // Konfirmasi user untuk tetap lanjut submit (backend akan memvalidasi geofence)
+                if (confirm("Peringatan Geofencing:\n" + (msg || "Izin lokasi diperlukan untuk verifikasi radius kegiatan.") + "\n\nTetap coba kirim data presensi?")) {
+                  presensiForm.submit();
+                }
               }
             );
           }
@@ -343,17 +618,12 @@
       }
 
       // ========================================================
-      // 3. SCANNER KAMERA REAL-TIME (HTML5-QRCODE + GPS OTOMATIS)
+      // 3. FLASH / SENTER KAMERA
       // ========================================================
-      const qrReaderElement = document.getElementById('qr-reader');
-      const btnToggleFlash = document.getElementById('btnToggleFlash');
-      const textFlash = document.getElementById('textFlash');
-      let isFlashOn = false;
-
       function updateFlashUI(active) {
         if (!btnToggleFlash) return;
         if (active) {
-          btnToggleFlash.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold text-[11px] shadow-md shadow-amber-400/30 transition-all duration-200 cursor-pointer";
+          btnToggleFlash.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold text-[11px] shadow-md shadow-amber-400/40 transition-all duration-200 cursor-pointer";
           if (textFlash) textFlash.textContent = "Flash ON";
         } else {
           btnToggleFlash.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 backdrop-blur-md border border-white/20 text-amber-300 text-[11px] font-semibold shadow-sm transition-all duration-200 cursor-pointer";
@@ -367,7 +637,6 @@
             isFlashOn = !isFlashOn;
             let applied = false;
 
-            // 1. Coba lewat MediaStreamTrack langsung dari video element
             const videoElem = document.querySelector('#qr-reader video');
             if (videoElem && videoElem.srcObject) {
               const tracks = videoElem.srcObject.getVideoTracks();
@@ -379,8 +648,7 @@
               }
             }
 
-            // 2. Jika belum berhasil, coba via html5QrCode.applyVideoConstraints
-            if (!applied && typeof html5QrCode !== 'undefined' && html5QrCode.isScanning) {
+            if (!applied && html5QrCode && html5QrCode.isScanning) {
               await html5QrCode.applyVideoConstraints({
                 advanced: [{ torch: isFlashOn }]
               });
@@ -389,85 +657,142 @@
 
             updateFlashUI(isFlashOn);
           } catch(err) {
-            console.warn('Perangkat/browser tidak mendukung flash senter:', err);
-            alert('Fitur Flash/Senter tidak didukung pada browser atau perangkat kamera ini.');
+            console.warn('Perangkat tidak mendukung torch:', err);
             isFlashOn = false;
             updateFlashUI(false);
           }
         });
       }
 
-      if (qrReaderElement && typeof Html5Qrcode !== 'undefined') {
-        const html5QrCode = new Html5Qrcode("qr-reader");
-        const config = { fps: 10, qrbox: { width: 220, height: 220 } };
+      // ========================================================
+      // 4. SCANNER REAL-TIME DENGAN STATUS & SWITCH CAMERA
+      // ========================================================
+      function startCamera(cameraId) {
+        if (!html5QrCode) return;
+
+        const config = { 
+          fps: 12, 
+          qrbox: (viewfinderWidth, viewfinderHeight) => {
+            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            const qrEdge = Math.floor(minEdge * 0.72);
+            return { width: qrEdge, height: qrEdge };
+          }
+        };
+
+        cameraStatusDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
+        cameraStatusText.textContent = "Menghubungkan Kamera...";
+
+        html5QrCode.start(
+          cameraId,
+          config,
+          (decodedText) => {
+            // Jeda pemindaian agar tidak terpicu berkali-kali
+            try { html5QrCode.pause(true); } catch(e){}
+
+            // Indikator visual sukses terbaca
+            cameraStatusDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+            cameraStatusText.textContent = "QR Code Terbaca!";
+
+            let tokenScanned = decodedText;
+            let nimScanned = nimInput ? nimInput.value.trim() : '';
+
+            try {
+              const parsed = JSON.parse(decodedText);
+              if (parsed.token) tokenScanned = parsed.token;
+              if (parsed.nim && !nimScanned) nimScanned = parsed.nim;
+            } catch(e) {
+              if (decodedText.includes('token=')) {
+                tokenScanned = decodedText;
+              }
+            }
+
+            if (tokenInput) tokenInput.value = tokenScanned;
+
+            const proceed = () => {
+              if (!nimScanned) {
+                const userNim = prompt("QR Code Berhasil Terbaca! ✨\nMasukkan NIM Anda untuk memvalidasi presensi:", "");
+                if (!userNim) {
+                  alert("Presensi dibatalkan: NIM wajib diisi.");
+                  setTimeout(() => { try { html5QrCode.resume(); } catch(err){} }, 1000);
+                  return;
+                }
+                nimScanned = userNim.trim();
+              }
+
+              if (nimInput) nimInput.value = nimScanned;
+              presensiForm.submit();
+            };
+
+            // Jika koordinat GPS sudah tersedia
+            if (inputLat.value && inputLon.value) {
+              proceed();
+            } else {
+              requestUserLocation(
+                () => { proceed(); },
+                (err, msg) => {
+                  proceed(); // Lanjut proses submit, backend yang akan memvalidasi radius
+                }
+              );
+            }
+          },
+          (errorMessage) => {}
+        )
+        .then(() => {
+          cameraStatusDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          cameraStatusText.textContent = "Kamera Aktif & Memindai";
+          if (cameraPlaceholder) cameraPlaceholder.style.display = 'none';
+        })
+        .catch((err) => {
+          console.warn("Gagal membuka kamera:", err);
+          cameraStatusDot.className = "w-2 h-2 rounded-full bg-rose-500";
+          cameraStatusText.textContent = "Kamera Nonaktif / Izin Ditolak";
+        });
+      }
+
+      window.switchCamera = function() {
+        if (!html5QrCode || availableCameras.length < 2) return;
+        
+        currentCameraIndex = (currentCameraIndex + 1) % availableCameras.length;
+        html5QrCode.stop().then(() => {
+          startCamera(availableCameras[currentCameraIndex].id);
+        }).catch(err => {
+          console.error("Gagal ganti kamera:", err);
+        });
+      };
+
+      // Inisialisasi Deteksi Kamera
+      const qrReaderElem = document.getElementById('qr-reader');
+      if (qrReaderElem && typeof Html5Qrcode !== 'undefined') {
+        html5QrCode = new Html5Qrcode("qr-reader");
 
         Html5Qrcode.getCameras().then(cameras => {
           if (cameras && cameras.length) {
-            const cameraId = cameras[cameras.length - 1].id;
-            html5QrCode.start(
-              cameraId, 
-              config, 
-              (decodedText) => {
-                // Jeda scanner sementara agar tidak scan berulang kali
-                html5QrCode.pause(true);
+            availableCameras = cameras;
+            // Prioritaskan kamera belakang (environment) pada HP jika ada
+            currentCameraIndex = cameras.length - 1;
 
-                // Parse QR Code payload
-                let tokenScanned = decodedText;
-                let nimScanned = nimInput ? nimInput.value.trim() : '';
+            if (cameras.length > 1 && btnSwitchCamera) {
+              btnSwitchCamera.classList.remove('hidden');
+            }
 
-                try {
-                  const data = JSON.parse(decodedText);
-                  if (data.token) tokenScanned = data.token;
-                  if (data.nim && !nimScanned) nimScanned = data.nim;
-                } catch(e) {
-                  if (decodedText.includes('token=')) {
-                    tokenScanned = decodedText;
-                  }
-                }
-
-                if (tokenInput) tokenInput.value = tokenScanned;
-
-                // Logika Submit dengan Koordinat GPS Otomatis
-                const proceedSubmit = () => {
-                  if (!nimScanned) {
-                    const userNim = prompt("QR Code Berhasil Terbaca!\nMasukkan NIM Anda untuk memverifikasi presensi:");
-                    if (!userNim) {
-                      alert("Presensi dibatalkan: NIM wajib diisi.");
-                      setTimeout(() => { try { html5QrCode.resume(); } catch(err){} }, 1000);
-                      return;
-                    }
-                    nimScanned = userNim.trim();
-                  }
-
-                  if (nimInput) nimInput.value = nimScanned;
-                  presensiForm.submit();
-                };
-
-                // Jika koordinat GPS sudah terkunci otomatis di background
-                if (inputLat.value && inputLon.value) {
-                  proceedSubmit();
-                } else {
-                  // Jika belum terkunci, ambil koordinat sekarang secara otomatis
-                  requestUserLocation(
-                    () => {
-                      proceedSubmit();
-                    },
-                    (err, msg) => {
-                      alert(`Peringatan Anti-Curang:\n${msg || 'Lokasi tidak dapat dideteksi. Pastikan izin GPS aktif.'}`);
-                      setTimeout(() => { try { html5QrCode.resume(); } catch(err){} }, 2000);
-                    }
-                  );
-                }
-              },
-              (errorMessage) => {}
-            ).catch(err => {
-              console.log('Kamera scanner tidak aktif atau belum diizinkan:', err);
-            });
+            startCamera(cameras[currentCameraIndex].id);
+          } else {
+            cameraStatusDot.className = "w-2 h-2 rounded-full bg-rose-500";
+            cameraStatusText.textContent = "Tidak Ada Kamera Terdeteksi";
           }
         }).catch(err => {
-          console.log('Tidak dapat mengakses perangkat kamera:', err);
+          cameraStatusDot.className = "w-2 h-2 rounded-full bg-rose-500";
+          cameraStatusText.textContent = "Izin Kamera Ditolak Browser";
         });
       }
     });
+
+    // Toggle Bantuan Kamera
+    function toggleHelpBox() {
+      const content = document.getElementById('contentHelp');
+      const arrow = document.getElementById('arrowHelp');
+      content.classList.toggle('hidden');
+      arrow.classList.toggle('rotate-180');
+    }
   </script>
 @endsection

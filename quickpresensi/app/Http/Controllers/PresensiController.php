@@ -15,8 +15,11 @@ class PresensiController extends Controller
      */
     public function scanner()
     {
-        $kegiatan = Kegiatan::where('status_kegiatan', 'aktif')->latest()->first() 
-                 ?? Kegiatan::latest()->first();
+        $kegiatan = Kegiatan::withCount('presensi')
+            ->where('status_kegiatan', 'aktif')
+            ->latest('id_kegiatan')
+            ->first() 
+            ?? Kegiatan::withCount('presensi')->latest('id_kegiatan')->first();
 
         return view('scanner', compact('kegiatan'));
     }
