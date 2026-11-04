@@ -6,21 +6,36 @@
 @section('content')
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-    <div class="lg:col-span-1 bg-slate-900 rounded-xl p-6 text-white flex flex-col justify-between shadow-sm border border-slate-800">
-      <div class="space-y-3">
-        <span class="inline-block px-3 py-1 bg-slate-800 rounded-full text-xs font-semibold text-cyan-400 border border-slate-700">
-          Panel Administrator
-        </span>
-        <h2 class="text-2xl font-bold tracking-tight text-white leading-snug">
-          Kelola pendaftaran dan kehadiran peserta kegiatan
-        </h2>
-        <p class="text-slate-300 text-sm leading-relaxed">
-          Pantau seluruh aktivitas kegiatan, validasi kehadiran peserta, dan kelola presensi secara real-time.
-        </p>
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=QuickPresensi" alt="QR Dummy" class="w-32 h-32 mt-4 bg-white p-2 rounded-lg shadow" />
+    <div class="lg:col-span-1 bg-slate-900 rounded-xl p-6 text-white flex flex-col justify-between shadow-sm border border-slate-800 relative">
+      <div>
+        <h2 class="text-2xl font-bold mb-2">Welcome Back, Admin! 👋</h2>
+        <p class="text-lg font-semibold text-cyan-400 mb-4">Ready to make every moment count?</p>
+        <p class="mb-4 text-slate-300">Selamat datang di KuickPresensi, your smart attendance solution! 🚀<br>Hadir dengan teknologi QR Code, KuickPresensi memudahkan proses pencatatan kehadiran menjadi lebih cepat, praktis, dan efisien. Tidak perlu lagi proses presensi yang rumit—cukup scan QR Code, kehadiran tercatat dengan mudah!</p>
+        <ul class="space-y-2 mb-4 text-sm text-slate-200">
+          <li>✨ <b>Fast & Easy</b> — Presensi lebih cepat hanya dengan sekali scan.</li>
+          <li>📱 <b>Smart Attendance</b> — Solusi presensi digital yang praktis dan modern.</li>
+          <li>📊 <b>Effortless Management</b> — Kelola dan pantau data kehadiran dalam satu platform.</li>
+          <li>🔒 <b>Organized & Reliable</b> — Data kehadiran lebih terstruktur dan mudah dikelola.</li>
+        </ul>
+        <p class="font-bold text-cyan-400">KuickPresensi — Scan Smarter, Manage Better, Stay Productive! 💙</p>
+
+        <div class="absolute -top-6 -right-6 lg:static lg:mt-6 bg-slate-800/50 p-6 rounded-2xl border border-slate-700/50 backdrop-blur-sm shadow-[0_0_30px_rgba(34,211,238,0.2)] flex flex-col items-center justify-center w-fit">
+          <div class="w-20 h-20 text-cyan-400">
+            <svg class="w-full h-full stroke-cyan-400 drop-shadow-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="2"/>
+              <rect x="5.5" y="5.5" width="2" height="2" fill="currentColor"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="2"/>
+              <rect x="16.5" y="5.5" width="2" height="2" fill="currentColor"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="2"/>
+              <rect x="5.5" y="16.5" width="2" height="2" fill="currentColor"/>
+              <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h3v1h-3zM20 14h1v3h-1zM10.5 4h.01M10.5 8h.01M10.5 12h.01M10.5 16h.01M10.5 20h.01M4 10.5h.01M8 10.5h.01M16 10.5h.01M20 10.5h.01"/>
+            </svg>
+          </div>
+          <span class="mt-3 text-xs font-bold text-cyan-400 bg-cyan-400/10 px-3 py-1 rounded-full tracking-wider">● SCAN READY</span>
+        </div>
       </div>
 
-      <div class="pt-4">
+      <div class="pt-6">
         <a 
           href="/kegiatan" 
           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow transition active:scale-95"
