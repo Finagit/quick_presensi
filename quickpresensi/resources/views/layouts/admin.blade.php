@@ -307,7 +307,7 @@
 
       </header>
 
-      <!-- AREA KONTEN: p-6 overflow-y-auto (@yield('content'))    -->
+      <!-- Area Konten Utama -->
       <div class="p-6 overflow-y-auto flex-1">
         <div class="w-full space-y-6">
           @yield('content')
