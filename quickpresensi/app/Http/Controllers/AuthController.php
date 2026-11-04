@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\UserActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -72,6 +73,22 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
+            // Catat waktu login & aktivitas otomatis
+            $user->timestamps = false;
+            $user->last_login_at = now();
+            $user->last_active_at = now();
+            $user->is_active = true;
+            $user->save();
+            $user->timestamps = true;
+
+            UserActivity::create([
+                'user_id' => $user->id,
+                'activity_type' => 'login',
+                'description' => 'Login berhasil sebagai ' . ucfirst($user->role),
+                'ip_address' => $request->ip(),
+                'user_agent' => substr($request->userAgent() ?? '', 0, 255),
+            ]);
+
             // Arahkan ke jalur masing-masing berdasarkan hak akses role
             if ($user->role === 'admin') {
                 return redirect()->intended(route('kegiatan.index'));
@@ -90,6 +107,16 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
+        if (Auth::check()) {
+            UserActivity::create([
+                'user_id' => Auth::id(),
+                'activity_type' => 'logout',
+                'description' => 'Logout dari sesi aplikasi',
+                'ip_address' => $request->ip(),
+                'user_agent' => substr($request->userAgent() ?? '', 0, 255),
+            ]);
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -124,6 +151,16 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
             'role' => $role,
             'instansi' => $role === 'admin' ? 'Penyelenggara / Admin' : 'Peserta Umum',
+            'last_active_at' => now(),
+            'is_active' => true,
+        ]);
+
+        UserActivity::create([
+            'user_id' => $user->id,
+            'activity_type' => 'register',
+            'description' => 'Pendaftaran akun baru sebagai ' . ucfirst($role),
+            'ip_address' => $request->ip(),
+            'user_agent' => substr($request->userAgent() ?? '', 0, 255),
         ]);
 
         return redirect()->route('login')->with('status', 'Silakan login dengan akun Anda');

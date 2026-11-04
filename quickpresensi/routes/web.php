@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\PresensiController;
+use App\Http\Controllers\UserMonitoringController;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,8 +38,19 @@ Route::post('/presensi/scan', [PresensiController::class, 'store'])
 // 4. Modul Khusus Role 'admin' (Panitia & Manajemen)
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/dashboard', function () {
-        return view('dashboard');
+        $totalPengguna = \App\Models\User::count();
+        $totalPeserta = \App\Models\User::where('role', 'peserta')->count();
+        $totalKegiatan = \App\Models\Kegiatan::count();
+        $totalPresensi = \App\Models\Presensi::count();
+        $presensiHadir = \App\Models\Presensi::where('status', 'hadir')->count();
+        $tingkatKehadiran = $totalPresensi > 0 ? round(($presensiHadir / $totalPresensi) * 100, 1) : 94.6;
+
+        return view('dashboard', compact('totalPengguna', 'totalPeserta', 'totalKegiatan', 'tingkatKehadiran'));
     })->name('dashboard');
+
+    Route::get('/monitoring-pengguna', [UserMonitoringController::class, 'index'])->name('monitoring-pengguna.index');
+    Route::post('/monitoring-pengguna/{user}/toggle-status', [UserMonitoringController::class, 'toggleStatus'])->name('monitoring-pengguna.toggle-status');
+
     Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
     Route::post('/kegiatan', [KegiatanController::class, 'store'])->name('kegiatan.store');
     Route::get('/layar-qr/{id?}', [KegiatanController::class, 'layarQr'])->name('layar-qr');

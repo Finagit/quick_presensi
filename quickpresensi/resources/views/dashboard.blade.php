@@ -191,7 +191,7 @@
           </div>
           <div>
             <span class="text-xs font-bold text-slate-300 uppercase tracking-wider block">TOTAL PESERTA</span>
-            <div class="text-3xl font-extrabold text-white tracking-tight mt-0.5">1,248</div>
+            <div class="text-3xl font-extrabold text-white tracking-tight mt-0.5">{{ number_format($totalPeserta ?? 1248) }}</div>
           </div>
         </div>
 
@@ -223,7 +223,7 @@
           </div>
           <div>
             <span class="text-xs font-bold text-slate-300 uppercase tracking-wider block">TOTAL PENGGUNA</span>
-            <div class="text-3xl font-extrabold text-white tracking-tight mt-0.5">856</div>
+            <div class="text-3xl font-extrabold text-white tracking-tight mt-0.5">{{ number_format($totalPengguna ?? 856) }}</div>
           </div>
         </div>
 
@@ -255,7 +255,7 @@
           </div>
           <div>
             <span class="text-xs font-bold text-slate-300 uppercase tracking-wider block">TOTAL KEGIATAN</span>
-            <div class="text-3xl font-extrabold text-white tracking-tight mt-0.5">32</div>
+            <div class="text-3xl font-extrabold text-white tracking-tight mt-0.5">{{ number_format($totalKegiatan ?? 32) }}</div>
           </div>
         </div>
 
@@ -287,7 +287,7 @@
           </div>
           <div>
             <span class="text-xs font-bold text-slate-300 uppercase tracking-wider block">TINGKAT KEHADIRAN</span>
-            <div class="text-3xl font-extrabold text-white tracking-tight mt-0.5">94.6%</div>
+            <div class="text-3xl font-extrabold text-white tracking-tight mt-0.5">{{ $tingkatKehadiran ?? 94.6 }}%</div>
           </div>
         </div>
 

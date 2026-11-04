@@ -20,6 +20,9 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'last_login_at',
+        'last_active_at',
+        'is_active',
     ];
 
     protected $hidden = [
@@ -31,6 +34,9 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'last_active_at' => 'datetime',
+            'is_active' => 'boolean',
             'password' => 'hashed',
         ];
     }
@@ -38,6 +44,16 @@ class User extends Authenticatable
     public function kegiatan(): HasMany
     {
         return $this->hasMany(Kegiatan::class, 'id_panitia');
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(UserActivity::class)->latest();
+    }
+
+    public function isOnline(): bool
+    {
+        return $this->last_active_at && $this->last_active_at->diffInMinutes(now()) <= 5;
     }
 
     public function isAdmin(): bool
