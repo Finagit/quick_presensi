@@ -62,6 +62,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
     Route::post('/kegiatan', [KegiatanController::class, 'store'])->name('kegiatan.store');
+    Route::match(['put', 'post'], '/kegiatan/{id}', [KegiatanController::class, 'update'])->name('kegiatan.update');
     Route::get('/layar-qr/{id?}', [KegiatanController::class, 'layarQr'])->name('layar-qr');
     Route::get('/rekap/{id_kegiatan}', [PresensiController::class, 'rekap'])->name('rekap.index');
     Route::get('/rekap', function () {
