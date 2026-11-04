@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 @section('content')
 
-  <!-- 1. SATU BANNER 'SELAMAT DATANG' (bg-slate-900) -->
   <div class="bg-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
       <div class="space-y-2 max-w-2xl">
@@ -10,14 +9,13 @@
           <span>Panel Administrator</span>
         </div>
         <h2 class="text-2xl font-bold tracking-tight text-white">
-          Selamat Datang, {{ Auth::user()->name ?? 'Panitia' }} 👋
+          Manajemen Kegiatan
         </h2>
         <p class="text-slate-300 text-sm leading-relaxed">
           Kelola seluruh kegiatan, pantau kehadiran secara real-time dengan QR Code dinamis dan geofencing radius akurat.
         </p>
       </div>
 
-      <!-- Statistik Ringkas -->
       <div class="grid grid-cols-3 gap-3 shrink-0">
         <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 text-center min-w-[90px]">
           <div class="text-xs text-emerald-400 font-semibold mb-0.5">Aktif</div>
@@ -38,7 +36,6 @@
     </div>
   </div>
 
-  <!-- Notifikasi Flash Sukses -->
   @if(session('success'))
     <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold p-4 rounded-xl flex items-center gap-3 shadow-sm">
       <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -48,7 +45,6 @@
     </div>
   @endif
 
-  <!-- Header Section & Tombol Buat Kegiatan -->
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
     <div>
       <h3 class="text-lg font-bold text-slate-900 tracking-tight">Daftar Kegiatan</h3>
@@ -67,7 +63,6 @@
     </button>
   </div>
 
-  <!-- 2. SATU AREA DAFTAR KEGIATAN: grid-cols-1 md:grid-cols-2 gap-6 -->
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     @forelse($kegiatans as $k)
       @php
@@ -78,7 +73,6 @@
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between space-y-4">
         
         <div class="space-y-3">
-          <!-- Kategori & Status Sesi -->
           <div class="flex items-center justify-between">
             <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $isAktif ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600' }}">
               ● {{ $k->kategori ?? 'Umum' }}
@@ -89,13 +83,11 @@
             </span>
           </div>
 
-          <!-- Judul Kegiatan: text-lg text-slate-800 font-bold -->
           <div>
             <h4 class="text-lg font-bold text-slate-800 capitalize leading-snug line-clamp-2">
               {{ $k->nama_kegiatan }}
             </h4>
 
-            <!-- Teks Detail & Ikon Sejajar -->
             <div class="mt-3 space-y-1.5 text-sm text-slate-500">
               <p class="flex items-center gap-2">
                 <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -123,7 +115,6 @@
             </div>
           </div>
 
-          <!-- Progress Kuota Kapasitas -->
           <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
             <div class="flex items-center justify-between text-xs">
               <span class="text-slate-500 font-medium">Okupansi Kuota</span>
@@ -135,7 +126,6 @@
           </div>
         </div>
 
-        <!-- Tombol Aksi: Layar QR & Rekap -->
         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
           <a 
             href="{{ route('layar-qr', $k->id_kegiatan) }}" 
@@ -174,11 +164,9 @@
     @endforelse
   </div>
 
-  <!-- MODAL: BUAT KEGIATAN BARU -->
   <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity hidden">
     <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto border border-slate-100">
       
-      <!-- Modal Header -->
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center border border-cyan-100">
@@ -198,7 +186,6 @@
         </button>
       </div>
 
-      <!-- Form Inputs -->
       <form action="{{ route('kegiatan.store') }}" method="POST" class="space-y-4">
         @csrf
 
@@ -284,7 +271,6 @@
           </div>
         </div>
 
-        <!-- Opsi QR Dinamis -->
         <div class="flex items-center justify-between p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80">
           <label class="flex items-center gap-3 cursor-pointer">
             <input type="checkbox" name="is_dinamis" value="1" checked class="w-4 h-4 text-cyan-600 rounded focus:ring-cyan-500">
@@ -298,7 +284,6 @@
           </span>
         </div>
 
-        <!-- Tombol Simpan -->
         <div class="pt-2 flex justify-end gap-3">
           <button 
             type="button" 
