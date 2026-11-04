@@ -57,65 +57,65 @@
 
   @yield('styles')
 </head>
-<body class="bg-[#F0F4FA] text-slate-800 antialiased flex justify-center min-h-screen">
+<body class="bg-[#040817] text-white antialiased min-h-screen flex flex-col m-0 p-0 overflow-x-hidden selection:bg-cyan-400 selection:text-slate-950">
 
-  <!-- Responsive Container (HP s/d Desktop max-w-5xl) -->
-  <main class="w-full max-w-5xl bg-[#F8FAFD] min-h-screen flex flex-col justify-between shadow-xl relative pb-20 border-x border-slate-200/60">
+  <!-- Fullscreen Edge-to-Edge Container -->
+  <main class="w-full min-h-screen flex flex-col justify-between relative overflow-hidden bg-[#040817]">
 
     <!-- ======================================================== -->
-    <!-- TOP APP BAR                                             -->
+    <!-- TOP APP BAR (Sleek Dark Futuristic Header)              -->
     <!-- ======================================================== -->
-    <header class="flex items-center justify-between px-5 sm:px-8 pt-4 pb-3.5 bg-white/90 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200/70 shadow-sm">
+    <header class="w-full px-4 sm:px-8 lg:px-12 pt-4 pb-3.5 bg-[#040817]/85 backdrop-blur-xl sticky top-0 z-40 border-b border-cyan-500/20 shadow-[0_4px_25px_rgba(2,6,23,0.8)] flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-1 flex items-center justify-center shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-1 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(34,211,238,0.25)]">
           <img src="{{ asset('img/logo.png') }}" alt="Logo KuickPresensi" class="w-full h-full object-contain drop-shadow-sm">
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-black text-[#0B1E48] tracking-tight leading-tight">KuickPresensi</h1>
-            <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-700 text-[10px] font-bold">Peserta</span>
+            <h1 class="text-base sm:text-lg font-black text-white tracking-tight leading-tight">KuickPresensi</h1>
+            <span class="px-2 py-0.5 rounded-md bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 text-[10px] font-bold">Peserta</span>
           </div>
           <p class="text-xs text-slate-400 font-medium">@yield('subtitle', 'Presensi Scanner QR')</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 sm:gap-4">
         @auth
           <div class="hidden sm:flex flex-col text-right">
-            <span class="text-xs font-bold text-slate-800 leading-tight">{{ Auth::user()->name }}</span>
-            <span class="text-[10px] font-semibold text-cyan-600">{{ Auth::user()->email }}</span>
+            <span class="text-xs font-bold text-white leading-tight">{{ Auth::user()->name }}</span>
+            <span class="text-[10px] font-semibold text-cyan-400">{{ Auth::user()->email }}</span>
           </div>
 
-          <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full {{ Auth::user()->role === 'admin' || Auth::user()->role === 'superadmin' ? 'bg-[#E8EEFF] text-[#2563EB]' : 'bg-emerald-50 text-emerald-700' }} text-[11px] font-bold border border-emerald-200/60">
-            <span class="w-2 h-2 rounded-full {{ Auth::user()->role === 'admin' || Auth::user()->role === 'superadmin' ? 'bg-[#2563EB]' : 'bg-emerald-500 animate-pulse' }}"></span>
+          <span class="flex items-center gap-1.5 px-3 py-1 rounded-full {{ Auth::user()->role === 'admin' || Auth::user()->role === 'superadmin' ? 'bg-blue-500/20 text-blue-300 border border-blue-400/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' }} text-[11px] font-bold">
+            <span class="w-2 h-2 rounded-full {{ Auth::user()->role === 'admin' || Auth::user()->role === 'superadmin' ? 'bg-blue-400' : 'bg-emerald-400 animate-pulse' }}"></span>
             {{ ucfirst(Auth::user()->role) }}
           </span>
 
           <form action="{{ route('logout') }}" method="POST" class="inline">
             @csrf
-            <button type="submit" title="Logout dari Aplikasi" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 flex items-center justify-center shadow-sm transition cursor-pointer">
+            <button type="submit" title="Logout dari Aplikasi" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 border border-slate-800 flex items-center justify-center shadow-sm transition cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
               </svg>
             </button>
           </form>
         @else
-          <a href="{{ route('login') }}" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1E48] text-white text-xs font-bold shadow-sm hover:bg-[#132d69] transition">
+          <a href="{{ route('login') }}" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-bold shadow-md shadow-cyan-400/20 transition">
             Login
           </a>
         @endauth
       </div>
     </header>
 
-    <!-- Content Section -->
-    <div class="px-4 sm:px-8 py-5 space-y-6 flex-1">
+    <!-- Content Section (Full-Width Edge-to-Edge Canvas) -->
+    <div class="w-full flex-1 relative z-10 px-4 sm:px-8 lg:px-12 py-6 sm:py-8">
       @yield('content')
     </div>
 
     <!-- ======================================================== -->
-    <!-- BOTTOM NAVIGATION BAR (Disesuaikan Berdasarkan Role)     -->
+    <!-- BOTTOM NAVIGATION BAR (Khusus Mobile)                   -->
     <!-- ======================================================== -->
-    <nav class="fixed bottom-0 max-w-5xl w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 py-2.5 flex items-center justify-around z-40 shadow-lg">
+    <nav class="fixed bottom-0 left-0 right-0 w-full bg-[#070f26]/90 backdrop-blur-xl border-t border-cyan-500/20 px-4 py-2.5 flex items-center justify-around z-40 sm:hidden shadow-[0_-5px_25px_rgba(2,6,23,0.7)]">
       @auth
         @if(Auth::user()->role === 'peserta')
           <!-- Khusus Peserta: Hanya Scanner -->
