@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\PresensiController;
 use App\Http\Controllers\UserMonitoringController;
+use App\Http\Controllers\SuperAdminController;
 
 /*
 |--------------------------------------------------------------------------
@@ -50,6 +51,14 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/monitoring-pengguna', [UserMonitoringController::class, 'index'])->name('monitoring-pengguna.index');
     Route::post('/monitoring-pengguna/{user}/toggle-status', [UserMonitoringController::class, 'toggleStatus'])->name('monitoring-pengguna.toggle-status');
+    Route::post('/monitoring-pengguna/{user}/change-role', [UserMonitoringController::class, 'changeRole'])->name('monitoring-pengguna.change-role');
+
+    // Modul Eksklusif Pemilik Sistem (Super Admin)
+    Route::middleware('role:superadmin')->prefix('superadmin')->name('superadmin.')->group(function () {
+        Route::get('/', [SuperAdminController::class, 'index'])->name('index');
+        Route::post('/optimize', [SuperAdminController::class, 'optimizeSystem'])->name('optimize');
+        Route::post('/admins/{user}/role', [SuperAdminController::class, 'updateAdminRole'])->name('admins.role');
+    });
 
     Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
     Route::post('/kegiatan', [KegiatanController::class, 'store'])->name('kegiatan.store');

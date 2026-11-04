@@ -234,8 +234,12 @@
                 <td class="py-4 px-6">
                   <div class="flex items-center gap-3">
                     <div class="relative shrink-0">
-                      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr {{ $u->role === 'admin' ? 'from-cyan-500 to-blue-600 text-slate-950' : 'from-indigo-500 to-purple-600 text-white' }} font-bold text-xs flex items-center justify-center shadow-sm">
-                        {{ strtoupper(substr($u->name, 0, 2)) }}
+                      <div class="w-10 h-10 rounded-xl {{ $u->isSuperAdmin() ? 'bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black' : ($u->role === 'admin' ? 'bg-gradient-to-tr from-cyan-500 to-blue-600 text-slate-950 font-bold' : 'bg-gradient-to-tr from-indigo-500 to-purple-600 text-white font-bold') }} text-xs flex items-center justify-center shadow-sm">
+                        @if($u->isSuperAdmin())
+                          👑
+                        @else
+                          {{ strtoupper(substr($u->name, 0, 2)) }}
+                        @endif
                       </div>
                       @if($isOnline)
                         <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full" title="Online Sekarang"></span>
@@ -244,7 +248,9 @@
                     <div>
                       <div class="font-bold text-slate-900 flex items-center gap-1.5">
                         <span>{{ $u->name }}</span>
-                        @if($u->id === Auth::id())
+                        @if($u->isSuperAdmin())
+                          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold border border-amber-300">Pemilik</span>
+                        @elseif($u->id === Auth::id())
                           <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold border border-blue-200">Anda</span>
                         @endif
                       </div>
@@ -258,7 +264,12 @@
                 </td>
 
                 <td class="py-4 px-6">
-                  @if($u->role === 'admin')
+                  @if($u->isSuperAdmin())
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-300">
+                      <span>👑</span>
+                      <span>Super Admin</span>
+                    </span>
+                  @elseif($u->role === 'admin')
                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200">
                       <svg class="w-3.5 h-3.5 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
@@ -315,7 +326,16 @@
                 </td>
 
                 <td class="py-4 px-6 text-right">
-                  @if($u->id !== Auth::id())
+                  @if($u->isSuperAdmin())
+                    <span class="inline-flex items-center gap-1 text-xs text-amber-700 font-bold bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+                      <span>👑</span>
+                      <span>Pemilik Sistem</span>
+                    </span>
+                  @elseif($u->id === Auth::id())
+                    <span class="text-xs text-slate-400 italic">Akun aktif Anda</span>
+                  @elseif($u->role === 'admin' && !Auth::user()->isSuperAdmin())
+                    <span class="text-xs text-slate-400 italic">Terkunci (Khusus Super Admin)</span>
+                  @else
                     <form action="{{ route('monitoring-pengguna.toggle-status', $u->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin mengubah status akun {{ $u->name }}?');">
                       @csrf
                       <button 
@@ -325,8 +345,6 @@
                         {{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                       </button>
                     </form>
-                  @else
-                    <span class="text-xs text-slate-400 italic">Akun aktif saat ini</span>
                   @endif
                 </td>
               </tr>
@@ -402,3 +420,4 @@
 
   </div>
 @endsection
+

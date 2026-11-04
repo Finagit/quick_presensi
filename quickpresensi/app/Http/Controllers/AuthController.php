@@ -61,14 +61,17 @@ class AuthController extends Controller
 
             // Pengecekan kecocokan role akun dengan tab login yang dipilih
             $selectedRole = $request->input('login_role');
-            if ($selectedRole && $user->role !== $selectedRole) {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
+            if ($selectedRole) {
+                $isAllowed = ($selectedRole === 'admin' && $user->isAdmin()) || ($user->role === $selectedRole);
+                if (!$isAllowed) {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
 
-                return back()->withErrors([
-                    'login_role' => 'Akses ditolak: Anda tidak memiliki izin untuk masuk ke panel ini.',
-                ])->withInput($request->only('email', 'login_role'));
+                    return back()->withErrors([
+                        'login_role' => 'Akses ditolak: Anda tidak memiliki izin untuk masuk ke panel ini.',
+                    ])->withInput($request->only('email', 'login_role'));
+                }
             }
 
             $request->session()->regenerate();
@@ -90,8 +93,8 @@ class AuthController extends Controller
             ]);
 
             // Arahkan ke jalur masing-masing berdasarkan hak akses role
-            if ($user->role === 'admin') {
-                return redirect()->intended(route('kegiatan.index'));
+            if ($user->isAdmin()) {
+                return redirect()->intended(route('dashboard'));
             }
 
             return redirect()->intended(route('scanner.index'));
@@ -129,6 +132,10 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
+        if ($request->input('role') === 'superadmin') {
+            abort(403, 'Akses Ditolak: Registrasi sebagai Super Admin dilarang.');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:150',
             'email' => 'required|email|max:150|unique:users,email',
@@ -172,6 +179,10 @@ class AuthController extends Controller
     public function updateProfile(Request $request)
     {
         $user = Auth::user();
+
+        if ($request->input('role') === 'superadmin') {
+            abort(403, 'Akses Ditolak: Registrasi sebagai Super Admin dilarang.');
+        }
 
         $validated = $request->validate([
             'name' => 'required|string|max:150',

@@ -17,6 +17,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // 0. Akun Super Admin Khusus Pemilik
+        $this->call(SuperAdminSeeder::class);
+
         // 1. Akun Admin & Peserta
         $admin = User::updateOrCreate(
             ['email' => 'admin@fasilkom.ac.id'],

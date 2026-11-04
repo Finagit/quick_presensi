@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 class RoleMiddleware
 {
     /**
-     * Memproteksi hak akses routes berdasarkan peran (role: admin atau peserta).
+     * Memproteksi hak akses routes berdasarkan peran (superadmin, admin, atau peserta).
      */
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
@@ -21,21 +21,35 @@ class RoleMiddleware
 
         $user = Auth::user();
 
-        // 2. Jika role ada dalam daftar yang diizinkan, lanjutkan
+        // 2. Jika rute meminta role 'superadmin', HANYA superadmin yang boleh masuk
+        if (in_array('superadmin', $roles)) {
+            if ($user->isSuperAdmin()) {
+                return $next($request);
+            }
+            abort(403, 'Akses Ditolak: Fitur ini hanya dapat diakses oleh Pemilik Sistem (Super Admin).');
+        }
+
+        // 3. Jika rute meminta role 'admin', maka 'superadmin' dan 'admin' diizinkan
+        if (in_array('admin', $roles)) {
+            if ($user->isAdmin()) {
+                return $next($request);
+            }
+        }
+
+        // 4. Jika role pengguna ada langsung di daftar yang diizinkan
         if (in_array($user->role, $roles)) {
             return $next($request);
         }
 
-        // 3. Jika role tidak sesuai, redirect ke jalurnya masing-masing sesuai hak akses
-        if ($user->role === 'peserta') {
+        // 5. Jika role tidak sesuai, redirect ke jalurnya masing-masing sesuai hak akses
+        if ($user->isPeserta()) {
             return redirect()->route('scanner.index');
         }
 
-        if ($user->role === 'admin') {
-            return redirect()->route('kegiatan.index');
+        if ($user->isAdmin()) {
+            return redirect()->route('dashboard');
         }
 
         return redirect()->route('login');
     }
 }
-

@@ -66,3 +66,4 @@ class RecordUserActivity
         return $next($request);
     }
 }
+

@@ -56,9 +56,26 @@ class User extends Authenticatable
         return $this->last_active_at && $this->last_active_at->diffInMinutes(now()) <= 5;
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            if ($user->role === 'superadmin') {
+                $ownerEmail = env('SUPERADMIN_EMAIL', 'dani@gmail.com');
+                if ($user->email !== $ownerEmail) {
+                    throw new \InvalidArgumentException('Role Super Admin hanya dikhususkan untuk akun pemilik sistem.');
+                }
+            }
+        });
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'superadmin';
+    }
+
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return in_array($this->role, ['admin', 'superadmin']);
     }
 
     public function isPeserta(): bool

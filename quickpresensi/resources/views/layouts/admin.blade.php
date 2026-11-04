@@ -94,6 +94,17 @@
           <span>Dashboard</span>
         </a>
 
+        @if(Auth::check() && Auth::user()->isSuperAdmin())
+          <!-- Khusus Super Admin: Panel Kendali Eksekutif -->
+          <a 
+            href="/superadmin" 
+            class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold transition {{ request()->is('superadmin*') ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.2)]' : 'text-amber-400 hover:text-amber-200 hover:bg-amber-500/10 border border-amber-500/20' }}"
+          >
+            <span class="text-base">👑</span>
+            <span>Panel Super Admin</span>
+          </a>
+        @endif
+
         <!-- 2. Manajemen Kegiatan -->
         <a 
           href="/kegiatan" 
@@ -170,12 +181,20 @@
       <!-- Sidebar Profil Admin Mini di Bawah -->
       <div class="p-4 border-t border-slate-800 bg-slate-950/40">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-slate-950 font-black text-sm flex items-center justify-center shrink-0 shadow">
-            {{ strtoupper(substr(Auth::user()->name ?? 'AD', 0, 2)) }}
+          <div class="w-10 h-10 rounded-xl {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black' : 'bg-gradient-to-tr from-cyan-500 to-blue-600 text-slate-950 font-black' }} text-sm flex items-center justify-center shrink-0 shadow">
+            @if(Auth::user() && Auth::user()->isSuperAdmin())
+              👑
+            @else
+              {{ strtoupper(substr(Auth::user()->name ?? 'AD', 0, 2)) }}
+            @endif
           </div>
           <div class="truncate">
-            <div class="text-xs font-bold text-white truncate">{{ Auth::user()->name ?? 'Administrator' }}</div>
-            <div class="text-[10px] text-cyan-400 truncate">{{ Auth::user()->email ?? 'admin@quickpresensi.id' }}</div>
+            <div class="text-xs font-bold text-white truncate flex items-center gap-1">
+              <span>{{ Auth::user()->name ?? 'Administrator' }}</span>
+            </div>
+            <div class="text-[10px] {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'text-amber-400 font-semibold' : 'text-cyan-400' }} truncate">
+              {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'Super Admin (Owner)' : (Auth::user()->email ?? 'admin@quickpresensi.id') }}
+            </div>
           </div>
         </div>
       </div>
@@ -208,6 +227,11 @@
         <a href="/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800">
           <span>Dashboard</span>
         </a>
+        @if(Auth::check() && Auth::user()->isSuperAdmin())
+          <a href="/superadmin" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-300 hover:bg-slate-800 bg-amber-500/10 border border-amber-500/30">
+            <span>👑 Panel Super Admin</span>
+          </a>
+        @endif
         <a href="/kegiatan" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800">
           <span>Manajemen Kegiatan</span>
         </a>
