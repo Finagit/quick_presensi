@@ -60,7 +60,7 @@ class User extends Authenticatable
     {
         static::saving(function (User $user) {
             if ($user->role === 'superadmin') {
-                $ownerEmail = env('SUPERADMIN_EMAIL', 'dani@gmail.com');
+                $ownerEmail = env('SUPERADMIN_EMAIL', 'ceomuda@gmail.com');
                 if ($user->email !== $ownerEmail) {
                     throw new \InvalidArgumentException('Role Super Admin hanya dikhususkan untuk akun pemilik sistem.');
                 }

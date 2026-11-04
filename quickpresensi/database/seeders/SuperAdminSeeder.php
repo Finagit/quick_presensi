@@ -15,8 +15,8 @@ class SuperAdminSeeder extends Seeder
      */
     public function run(): void
     {
-        // Email pemilik akun Super Admin
-        $superAdminEmail = env('SUPERADMIN_EMAIL', 'dani@gmail.com');
+        // Email pemilik akun Super Admin (Fina Laylali)
+        $superAdminEmail = env('SUPERADMIN_EMAIL', 'ceomuda@gmail.com');
 
         // 1. Pastikan seluruh akun lain TIDAK memiliki role superadmin (Strictly Single Super Admin)
         User::where('role', 'superadmin')
@@ -68,3 +68,4 @@ class SuperAdminSeeder extends Seeder
         }
     }
 }
+

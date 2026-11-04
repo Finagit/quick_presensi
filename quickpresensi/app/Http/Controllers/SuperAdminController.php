@@ -104,3 +104,4 @@ class SuperAdminController extends Controller
         return back()->with('success', 'Cache sistem dan template Blade berhasil dioptimasi.');
     }
 }
+
