@@ -36,7 +36,9 @@ Route::post('/presensi/scan', [PresensiController::class, 'store'])
 
 // 4. Modul Khusus Role 'admin' (Panitia & Manajemen)
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/dashboard', [KegiatanController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
     Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
     Route::post('/kegiatan', [KegiatanController::class, 'store'])->name('kegiatan.store');
     Route::get('/layar-qr/{id?}', [KegiatanController::class, 'layarQr'])->name('layar-qr');
