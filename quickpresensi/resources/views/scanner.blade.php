@@ -80,7 +80,7 @@
   <!-- ======================================================== -->
   <!-- ANIMASI GELOMBANG BIRU MUDA & NAVY LEMBUT DI BACKGROUND  -->
   <!-- ======================================================== -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 w-full">
     <!-- Subtle gradient light header background -->
     <div class="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-blue-50/70 via-slate-50/40 to-transparent"></div>
 
@@ -101,7 +101,7 @@
   <!-- ======================================================== -->
   <!-- KONTEN UTAMA PRESENSI (RESPONSIF, BERSIH & PROPORSIAL)   -->
   <!-- ======================================================== -->
-  <div class="relative z-10 max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-12">
+  <div class="relative z-10 max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-6 sm:pb-12 w-full overflow-x-hidden">
 
     <!-- ======================================================== -->
     <!-- 1. BAR SAPAAN & DROPDOWN PANDUAN PRESENSI               -->
@@ -299,8 +299,8 @@
 
       </div>
 
-      <!-- Kamera Viewport -->
-      <div id="camera-container" class="relative w-full aspect-[4/3] max-h-[400px] rounded-xl bg-slate-900 overflow-hidden flex items-center justify-center border border-slate-300 shadow-inner">
+      <!-- Kamera Viewport (Responsif: aspect-square di HP, aspect-[4/3] di tablet & laptop) -->
+      <div id="camera-container" class="relative w-full aspect-square sm:aspect-[4/3] max-h-[380px] sm:max-h-[420px] rounded-xl sm:rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center border border-slate-300 shadow-inner">
         
         <!-- Target Elemen Video HTML5-QRCODE -->
         <div id="qr-reader" class="absolute inset-0 w-full h-full object-cover"></div>
@@ -326,18 +326,18 @@
         <div class="absolute left-6 right-6 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-laser pointer-events-none z-10"></div>
 
         <!-- Kontrol Tombol di Bawah Kamera -->
-        <div class="absolute bottom-3 inset-x-3 z-20 flex items-center justify-between">
-          <div class="px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-md text-[11px] font-medium text-slate-200 border border-slate-700">
-            Arahkan QR ke dalam bingkai
+        <div class="absolute bottom-3 inset-x-2.5 sm:inset-x-3 z-20 flex items-center justify-between gap-2">
+          <div class="px-2 py-1 sm:px-2.5 rounded-lg bg-slate-900/80 backdrop-blur-md text-[10px] sm:text-[11px] font-medium text-slate-200 border border-slate-700 truncate max-w-[130px] sm:max-w-none">
+            Arahkan QR ke bingkai
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <!-- Tombol Switch Kamera Depan/Belakang -->
             <button 
               type="button" 
               id="btnSwitchCamera"
               onclick="switchCamera()"
-              class="hidden px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-semibold border border-white/30 transition cursor-pointer"
+              class="hidden min-h-[34px] px-2.5 sm:px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-semibold border border-white/30 transition cursor-pointer"
               title="Ganti Lensa Kamera"
             >
               Putar
@@ -347,7 +347,15 @@
             <button 
               type="button" 
               id="btnToggleFlash" 
-              class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-md text-amber-300 text-xs font-semibold border border-white/30 transition cursor-pointer"
+              class="min-h-[34px] px-2.5 sm:px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-md text-amber-300 text-xs font-semibold border border-white/30 transition cursor-pointer"
+              title="Nyalakan Senter"
+            >
+              <span id="textFlash">Flash</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
               title="Nyalakan Senter"
             >
               <span id="textFlash">Flash</span>
@@ -412,12 +420,12 @@
               <div class="relative">
                 <input 
                   type="text" 
-                  name="nim"
+                  name="nim" 
                   id="inputNim"
                   required
                   placeholder="Contoh: 2110511042"
                   value="{{ old('nim', Auth::check() && Auth::user()->role === 'peserta' ? (Auth::user()->username ?? '') : '') }}"
-                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition"
+                  class="w-full min-h-[44px] bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition"
                 />
               </div>
             </div>
@@ -430,11 +438,11 @@
               <div class="relative">
                 <input 
                   type="text" 
-                  name="nama"
+                  name="nama" 
                   id="inputNama"
                   placeholder="Contoh: Muhammad Zidan"
                   value="{{ old('nama', Auth::check() ? Auth::user()->name : '') }}"
-                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition"
+                  class="w-full min-h-[44px] bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition"
                 />
               </div>
             </div>
@@ -444,7 +452,7 @@
           <button 
             type="submit" 
             id="btnSubmitManual"
-            class="w-full bg-[#0B1E48] hover:bg-[#132d69] active:scale-[0.99] text-white text-xs sm:text-sm font-bold py-3 rounded-xl transition cursor-pointer shadow-md flex items-center justify-center gap-2"
+            class="w-full min-h-[46px] bg-[#0B1E48] hover:bg-[#132d69] active:scale-[0.99] text-white text-xs sm:text-sm font-bold py-3 sm:py-3.5 rounded-xl transition cursor-pointer shadow-md flex items-center justify-center gap-2"
           >
             <svg class="w-4 h-4 text-cyan-400 rotate-45 -mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>

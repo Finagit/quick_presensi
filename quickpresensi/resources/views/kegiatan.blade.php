@@ -17,36 +17,36 @@
 @section('content')
 
   <!-- Banner Hero Manajemen Kegiatan -->
-  <div class="bg-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+  <div class="bg-slate-900 rounded-2xl p-4 sm:p-6 lg:p-8 text-white shadow-lg">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 sm:gap-6">
       <div class="space-y-2 max-w-2xl">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-cyan-400 text-xs font-semibold">
           <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
           <span>Panel Administrator</span>
         </div>
-        <h2 class="text-2xl font-bold tracking-tight text-white">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
           Manajemen Kegiatan
         </h2>
-        <p class="text-slate-300 text-sm leading-relaxed">
+        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
           Kelola seluruh kegiatan, pantau kehadiran secara real-time dengan QR Code dinamis dan geofencing radius akurat.
         </p>
       </div>
 
-      <div class="grid grid-cols-3 gap-3 shrink-0">
-        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 text-center min-w-[90px]">
-          <div class="text-xs text-emerald-400 font-semibold mb-0.5">Aktif</div>
-          <div class="text-2xl font-black text-white">{{ $totalAktif ?? 0 }}</div>
-          <div class="text-[10px] text-slate-400">Sesi</div>
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 w-full sm:w-auto">
+        <div class="bg-slate-800/80 rounded-xl p-2.5 sm:p-3.5 border border-slate-700 text-center min-w-0 flex-1">
+          <div class="text-[11px] sm:text-xs text-emerald-400 font-semibold mb-0.5 truncate">Aktif</div>
+          <div class="text-xl sm:text-2xl font-black text-white">{{ $totalAktif ?? 0 }}</div>
+          <div class="text-[10px] text-slate-400 truncate">Sesi</div>
         </div>
-        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 text-center min-w-[90px]">
-          <div class="text-xs text-cyan-400 font-semibold mb-0.5">Peserta</div>
-          <div class="text-2xl font-black text-white">{{ $totalPeserta ?? 0 }}</div>
-          <div class="text-[10px] text-slate-400">Total Hadir</div>
+        <div class="bg-slate-800/80 rounded-xl p-2.5 sm:p-3.5 border border-slate-700 text-center min-w-0 flex-1">
+          <div class="text-[11px] sm:text-xs text-cyan-400 font-semibold mb-0.5 truncate">Peserta</div>
+          <div class="text-xl sm:text-2xl font-black text-white">{{ $totalPeserta ?? 0 }}</div>
+          <div class="text-[10px] text-slate-400 truncate">Total Hadir</div>
         </div>
-        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 text-center min-w-[90px]">
-          <div class="text-xs text-purple-400 font-semibold mb-0.5">Selesai</div>
-          <div class="text-2xl font-black text-white">{{ $totalSelesai ?? 0 }}</div>
-          <div class="text-[10px] text-slate-400">Kegiatan</div>
+        <div class="bg-slate-800/80 rounded-xl p-2.5 sm:p-3.5 border border-slate-700 text-center min-w-0 flex-1">
+          <div class="text-[11px] sm:text-xs text-purple-400 font-semibold mb-0.5 truncate">Selesai</div>
+          <div class="text-xl sm:text-2xl font-black text-white">{{ $totalSelesai ?? 0 }}</div>
+          <div class="text-[10px] text-slate-400 truncate">Kegiatan</div>
         </div>
       </div>
     </div>
@@ -185,41 +185,41 @@
         </div>
 
         <!-- Tombol Aksi: Edit, Layar QR, Rekap Data -->
-        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-2 border-t border-slate-100">
           <button 
             type="button" 
             onclick='openEditModal(@json($k))'
-            class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200/80 transition cursor-pointer"
+            class="min-h-[38px] flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] sm:text-xs font-semibold border border-slate-200/80 transition cursor-pointer"
             title="Edit Detail Kegiatan & Titik Lokasi"
           >
-            <svg class="w-3.5 h-3.5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 text-slate-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
             </svg>
-            <span>Edit</span>
+            <span class="truncate">Edit</span>
           </button>
 
           <a 
             href="{{ route('layar-qr', $k->id_kegiatan) }}" 
             target="_blank"
-            class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition"
+            class="min-h-[38px] flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition"
             title="Tampilkan Layar QR Proyektor"
           >
-            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
             </svg>
-            <span>Layar QR</span>
+            <span class="truncate">Layar QR</span>
           </a>
 
           <a 
             href="{{ route('rekap.index', $k->id_kegiatan) }}" 
-            class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold border border-blue-200 transition"
+            class="min-h-[38px] flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] sm:text-xs font-semibold border border-blue-200 transition"
             title="Buka Laporan Rekap Presensi"
           >
-            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10"/>
             </svg>
-            <span>Rekap</span>
+            <span class="truncate">Rekap</span>
           </a>
         </div>
 
@@ -240,8 +240,8 @@
   <!-- ======================================================== -->
   <!-- MODAL: BUAT KEGIATAN BARU                                -->
   <!-- ======================================================== -->
-  <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity hidden">
-    <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto border border-slate-100">
+  <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 transition-opacity hidden">
+    <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-5 max-h-[88vh] overflow-y-auto border border-slate-100">
       
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center gap-3">
@@ -325,7 +325,7 @@
         </div>
 
         <!-- ================= LOKASI & RUANGAN DENGAN PETA + GPS ================= -->
-        <div class="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200/90">
+        <div class="space-y-2 p-3 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-200/90">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <label class="text-xs font-bold text-slate-800">
@@ -335,12 +335,12 @@
             </div>
 
             <!-- Tombol Pilih di Peta & Gunakan Lokasi Saya -->
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
               <button 
                 type="button" 
                 onclick="toggleMap('create')" 
                 id="btnToggleMapCreate"
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 text-[11px] font-bold transition cursor-pointer"
+                class="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 text-[11px] font-bold transition cursor-pointer"
                 title="Tampilkan peta interaktif untuk memilih titik"
               >
                 <svg class="w-3.5 h-3.5 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -353,7 +353,7 @@
                 type="button" 
                 onclick="getCurrentLocation('create')" 
                 id="btnGpsCreate"
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer"
+                class="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer"
                 title="Gunakan posisi GPS browser saat ini"
               >
                 <svg id="gpsSpinnerCreate" class="w-3.5 h-3.5 text-emerald-600 animate-spin hidden" fill="none" viewBox="0 0 24 24">
@@ -483,8 +483,8 @@
   <!-- ======================================================== -->
   <!-- MODAL: EDIT KEGIATAN & PERBARUI LOKASI                   -->
   <!-- ======================================================== -->
-  <div id="modalEditBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity hidden">
-    <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto border border-slate-100">
+  <div id="modalEditBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 transition-opacity hidden">
+    <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-5 max-h-[88vh] overflow-y-auto border border-slate-100">
       
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center gap-3">
@@ -568,7 +568,7 @@
         </div>
 
         <!-- ================= LOKASI & RUANGAN EDIT DENGAN PETA + GPS ================= -->
-        <div class="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200/90">
+        <div class="space-y-2 p-3 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-200/90">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <label class="text-xs font-bold text-slate-800">
@@ -578,12 +578,12 @@
             </div>
 
             <!-- Tombol Pilih di Peta & Gunakan Lokasi Saya -->
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
               <button 
                 type="button" 
                 onclick="toggleMap('edit')" 
                 id="btnToggleMapEdit"
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 text-[11px] font-bold transition cursor-pointer"
+                class="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 text-[11px] font-bold transition cursor-pointer"
                 title="Tampilkan peta interaktif untuk memilih titik"
               >
                 <svg class="w-3.5 h-3.5 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -596,7 +596,7 @@
                 type="button" 
                 onclick="getCurrentLocation('edit')" 
                 id="btnGpsEdit"
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer"
+                class="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer"
                 title="Gunakan posisi GPS browser saat ini"
               >
                 <svg id="gpsSpinnerEdit" class="w-3.5 h-3.5 text-emerald-600 animate-spin hidden" fill="none" viewBox="0 0 24 24">

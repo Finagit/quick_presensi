@@ -6,7 +6,7 @@
 @section('content')
   <div class="space-y-6">
 
-    <div class="bg-gradient-to-br from-slate-900 via-[#0a1636] to-slate-950 border border-amber-500/30 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+    <div class="bg-gradient-to-br from-slate-900 via-[#0a1636] to-slate-950 border border-amber-500/30 rounded-2xl p-4 sm:p-6 lg:p-8 text-white shadow-xl relative overflow-hidden">
       <div class="absolute -top-20 -right-20 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
 

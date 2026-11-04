@@ -62,7 +62,7 @@
 @endsection
 
 @section('content')
-  <div class="relative -m-6 p-6 sm:p-8 min-h-[calc(100vh-4rem)] bg-[#040817] text-white overflow-hidden space-y-6">
+  <div class="relative -m-3.5 sm:-m-5 lg:-m-6 p-3.5 sm:p-5 lg:p-8 min-h-[calc(100vh-4rem)] bg-[#040817] text-white overflow-hidden space-y-5 sm:space-y-6">
 
     <div class="absolute -top-32 -left-32 w-[600px] h-[600px] bg-gradient-to-br from-blue-700/25 via-cyan-600/15 to-transparent rounded-full blur-[100px] pointer-events-none animate-pulse-glow"></div>
     <div class="absolute top-1/2 -right-32 w-[650px] h-[650px] bg-gradient-to-tl from-indigo-700/20 via-blue-600/15 to-transparent rounded-full blur-[120px] pointer-events-none"></div>
@@ -76,24 +76,24 @@
     <div class="absolute top-1/3 left-1/4 w-2 h-2 rounded-full bg-cyan-400/80 shadow-[0_0_8px_rgba(34,211,238,0.8)] pointer-events-none animate-particle-1"></div>
     <div class="absolute top-2/3 right-1/3 w-2.5 h-2.5 rounded-full bg-blue-400/70 shadow-[0_0_8px_rgba(96,165,250,0.8)] pointer-events-none animate-particle-2"></div>
 
-    <div class="w-full bg-gradient-to-br from-[#070f26]/95 via-[#0b1739]/90 to-[#050b1a]/95 border border-cyan-500/20 backdrop-blur-xl rounded-3xl p-6 sm:p-10 relative overflow-hidden shadow-[0_20px_50px_rgba(2,6,23,0.8)]">
+    <div class="w-full bg-gradient-to-br from-[#070f26]/95 via-[#0b1739]/90 to-[#050b1a]/95 border border-cyan-500/20 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 relative overflow-hidden shadow-[0_20px_50px_rgba(2,6,23,0.8)]">
       
       <div class="absolute -top-20 -left-20 w-80 h-80 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-20 right-1/3 w-80 h-80 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute top-4 right-4 w-32 h-32 bg-radial-grid opacity-20 pointer-events-none"></div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
         
-        <div class="lg:col-span-7 space-y-4">
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+        <div class="lg:col-span-7 space-y-3.5 sm:space-y-4">
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
             Welcome Back, <span class="text-cyan-400">Admin!</span> 👋
           </h2>
 
-          <p class="text-lg font-semibold text-cyan-400 tracking-wide">
+          <p class="text-base sm:text-lg font-semibold text-cyan-400 tracking-wide">
             Ready to make every moment count?
           </p>
 
-          <p class="text-slate-300 text-sm leading-relaxed max-w-xl">
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-xl">
             Selamat datang di <strong class="text-white font-semibold">KuickPresensi</strong>, your smart attendance solution! 🚀<br>
             Hadir dengan teknologi QR Code, KuickPresensi memudahkan proses pencatatan kehadiran menjadi lebih cepat, praktis, dan efisien. Tidak perlu lagi proses presensi yang rumit—cukup scan QR Code, kehadiran tercatat dengan mudah!
           </p>
@@ -106,7 +106,7 @@
           <div class="pt-2">
             <a 
               href="/kegiatan" 
-              class="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:shadow-[0_0_35px_rgba(34,211,238,0.6)] transition-all transform active:scale-95 group"
+              class="min-h-[44px] inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs sm:text-sm shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:shadow-[0_0_35px_rgba(34,211,238,0.6)] transition-all transform active:scale-95 group"
             >
               <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="2"/>
@@ -122,9 +122,9 @@
           </div>
         </div>
 
-        <div class="lg:col-span-5 flex flex-col items-center justify-center relative">
+        <div class="lg:col-span-5 flex flex-col items-center justify-center relative mt-4 lg:mt-0">
           
-          <div class="relative flex flex-col items-center justify-center py-4 w-full max-w-[320px]">
+          <div class="relative flex flex-col items-center justify-center py-4 w-full max-w-[280px] sm:max-w-[320px]">
             
             <div class="absolute -top-4 -left-4 w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500/30 to-blue-900/60 border border-cyan-400/30 backdrop-blur-sm shadow-[0_0_20px_rgba(34,211,238,0.25)] animate-float-slow"></div>
             <div class="absolute top-10 -right-6 w-14 h-14 rounded-full bg-gradient-to-br from-blue-500/30 via-slate-900/80 to-slate-950 border border-blue-400/20 backdrop-blur-sm shadow-[0_0_25px_rgba(59,130,246,0.25)] animate-float-reverse"></div>
@@ -132,7 +132,7 @@
 
             <div class="relative z-10 animate-float-slow flex flex-col items-center">
               
-              <div class="w-52 h-52 sm:w-56 sm:h-56 rounded-3xl bg-[#07132e]/90 border-2 border-cyan-400 p-5 shadow-[0_0_35px_rgba(34,211,238,0.45)] backdrop-blur-xl relative flex flex-col items-center justify-center">
+              <div class="w-44 h-44 sm:w-56 sm:h-56 rounded-3xl bg-[#07132e]/90 border-2 border-cyan-400 p-4 sm:p-5 shadow-[0_0_35px_rgba(34,211,238,0.45)] backdrop-blur-xl relative flex flex-col items-center justify-center">
                 <span class="absolute -top-1.5 -left-1.5 w-5 h-5 border-t-2 border-l-2 border-cyan-300 rounded-tl-lg shadow-[0_0_10px_rgba(34,211,238,0.8)]"></span>
                 <span class="absolute -top-1.5 -right-1.5 w-5 h-5 border-t-2 border-r-2 border-cyan-300 rounded-tr-lg shadow-[0_0_10px_rgba(34,211,238,0.8)]"></span>
                 <span class="absolute -bottom-1.5 -left-1.5 w-5 h-5 border-b-2 border-l-2 border-cyan-300 rounded-bl-lg shadow-[0_0_10px_rgba(34,211,238,0.8)]"></span>
@@ -180,9 +180,9 @@
 
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
 
-      <div class="bg-[#09132b]/85 border border-blue-500/20 hover:border-cyan-500/40 rounded-2xl p-5 backdrop-blur-md relative overflow-hidden shadow-[0_10px_25px_rgba(2,6,23,0.5)] transition duration-300 group flex flex-col justify-between">
+      <div class="bg-[#09132b]/85 border border-blue-500/20 hover:border-cyan-500/40 rounded-2xl p-4 sm:p-5 backdrop-blur-md relative overflow-hidden shadow-[0_10px_25px_rgba(2,6,23,0.5)] transition duration-300 group flex flex-col justify-between">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-400 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(34,211,238,0.2)]">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

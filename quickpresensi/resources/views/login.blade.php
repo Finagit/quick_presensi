@@ -76,35 +76,35 @@
     }
   </style>
 </head>
-<body class="bg-[#0a0f1c] text-white">
+<body class="bg-[#0a0f1c] text-white overflow-x-hidden">
 
   <!-- Container Utama -->
-  <div class="min-h-screen bg-[#0a0f1c] relative overflow-hidden flex flex-col font-sans">
+  <div class="min-h-screen bg-[#0a0f1c] relative overflow-hidden flex flex-col font-sans w-full">
 
     <!-- Ambient Glow Visual -->
     <div class="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/15 rounded-full blur-[130px] pointer-events-none z-0"></div>
     <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-[130px] pointer-events-none z-0"></div>
 
     <!-- Navbar -->
-    <header class="w-full p-6 flex justify-between items-center absolute top-0 z-50">
+    <header class="w-full px-4 sm:px-6 py-4 sm:py-6 flex justify-between items-center absolute top-0 z-50">
       <!-- Kiri: Logo QuickPresensi -->
-      <a href="{{ url('/') }}" class="flex items-center gap-2.5 text-2xl font-black tracking-tight text-white hover:text-cyan-400 transition">
-        <img src="{{ asset('img/logo.png') }}" alt="Logo" class="w-8 h-8 object-contain rounded-lg">
-        <span>QuickPresensi</span>
+      <a href="{{ url('/') }}" class="flex items-center gap-2 sm:gap-2.5 text-xl sm:text-2xl font-black tracking-tight text-white hover:text-cyan-400 transition">
+        <img src="{{ asset('img/logo.png') }}" alt="Logo" class="w-7 h-7 sm:w-8 sm:h-8 object-contain rounded-lg shrink-0">
+        <span class="truncate">QuickPresensi</span>
       </a>
 
       <!-- Kanan: Tombol Login dan Register -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <button 
           type="button" 
           onclick="toggleLoginForm()"
-          class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition shadow-sm cursor-pointer"
+          class="min-h-[40px] px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition shadow-sm cursor-pointer"
         >
           Login
         </button>
         <a 
           href="{{ route('register') }}" 
-          class="px-5 py-2 rounded-xl text-sm font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-lg shadow-cyan-400/25 hover:scale-105 active:scale-95 transition"
+          class="min-h-[40px] flex items-center justify-center px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-lg shadow-cyan-400/25 hover:scale-105 active:scale-95 transition"
         >
           Register
         </a>
@@ -112,37 +112,37 @@
     </header>
 
     <!-- Konten Utama (Grid) -->
-    <main class="flex-1 max-w-7xl mx-auto w-full px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center pt-24 z-10">
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center pt-24 pb-8 z-10">
       
       <!-- Kolom Kiri (Teks): Badge bilingual, Judul H1 'QuickPresensi', dan paragraf penjelasan bilingual -->
-      <div class="space-y-6 text-left">
+      <div class="space-y-5 sm:space-y-6 text-left">
         <!-- Badge Bilingual -->
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/70 border border-cyan-500/30 text-cyan-300 text-xs sm:text-sm font-semibold backdrop-blur-md shadow-inner shadow-cyan-500/10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/70 border border-cyan-500/30 text-cyan-300 text-xs sm:text-sm font-semibold backdrop-blur-md shadow-inner shadow-cyan-500/10">
           <span class="flex h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></span>
           <span>✨ Next-Gen Attendance Solution</span>
         </div>
 
-        <!-- Judul H1 'QuickPresensi' -->
-        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-tight">
+        <!-- Judul H1 'QuickPresensi' (Responsive font clamp untuk mencegah overflow di layar HP sempit) -->
+        <h1 class="text-3xl sm:text-5xl lg:text-7xl font-black text-white tracking-tight leading-tight break-words">
           QuickPresensi
         </h1>
 
         <!-- Paragraf Penjelasan Bilingual -->
-        <p class="text-base sm:text-lg lg:text-xl text-slate-200 font-normal leading-relaxed max-w-xl">
+        <p class="text-sm sm:text-lg lg:text-xl text-slate-200 font-normal leading-relaxed max-w-xl">
           Sistem presensi pintar yang terintegrasi dengan <span class="text-cyan-300 font-medium">Seamless QR Code Scanning</span> dan <span class="text-sky-300 font-medium">Real-time Geolocation Tracking</span>. Cepat, akurat, dan <span class="text-white font-semibold">highly reliable</span> untuk mendigitalisasi kegiatan Anda.
         </p>
 
         <!-- Poin Fitur Tambahan -->
-        <div class="flex flex-wrap items-center gap-3 pt-2">
-          <span class="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-center gap-1.5 backdrop-blur-sm">
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 sm:pt-2">
+          <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-center gap-1.5 backdrop-blur-sm">
             <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             Dynamic Anti-fraud QR
           </span>
-          <span class="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-center gap-1.5 backdrop-blur-sm">
+          <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-center gap-1.5 backdrop-blur-sm">
             <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             Radius Geofencing
           </span>
-          <span class="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-center gap-1.5 backdrop-blur-sm">
+          <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-center gap-1.5 backdrop-blur-sm">
             <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             Instant Live Export
           </span>
@@ -150,11 +150,11 @@
       </div>
 
       <!-- Kolom Kanan (Ilustrasi & Form) -->
-      <div class="w-full flex justify-center lg:justify-end items-center relative min-h-[460px]">
+      <div class="w-full flex justify-center lg:justify-end items-center relative min-h-[420px] sm:min-h-[460px]">
 
         <!-- 1. Illustration Box (Tampil Default) -->
         <div id="illustration-box" class="flex justify-center transition-all duration-500 w-full">
-          <div class="w-full max-w-md p-8 sm:p-10 rounded-3xl bg-white/[0.05] border border-white/10 backdrop-blur-xl shadow-2xl flex flex-col items-center justify-center text-center relative overflow-hidden">
+          <div class="w-full max-w-md p-6 sm:p-10 rounded-3xl bg-white/[0.05] border border-white/10 backdrop-blur-xl shadow-2xl flex flex-col items-center justify-center text-center relative overflow-hidden">
             
             <!-- Glow Internal -->
             <div class="absolute -top-16 -right-16 w-48 h-48 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -199,7 +199,7 @@
         </div>
 
         <!-- 2. Form Login Box (Glassmorphism, Tersembunyi Default) -->
-        <div id="form-login-box" class="hidden transition-all duration-500 bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 w-full max-w-md shadow-2xl relative">
+        <div id="form-login-box" class="hidden transition-all duration-500 bg-white/10 backdrop-blur-md p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/20 w-full max-w-md shadow-2xl relative">
           
           <!-- Tombol X untuk Menutup -->
           <button 

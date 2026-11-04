@@ -29,11 +29,11 @@
       </div>
     @endif
 
-    <div class="bg-gradient-to-br from-slate-900 via-[#07132e] to-slate-950 border border-cyan-500/20 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+    <div class="bg-gradient-to-br from-slate-900 via-[#07132e] to-slate-950 border border-cyan-500/20 rounded-2xl p-4 sm:p-6 lg:p-8 text-white shadow-xl relative overflow-hidden">
       <div class="absolute -top-20 -right-20 w-80 h-80 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div class="relative z-10 space-y-6">
+      <div class="relative z-10 space-y-5 sm:space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           
           <div class="flex items-start gap-4">
