@@ -307,12 +307,9 @@
 
       </header>
 
-      <!-- Area Konten Utama -->
+      <!-- Area Konten Utama (Ditampilkan Tepat 1 Kali) -->
       <div class="p-3.5 sm:p-5 lg:p-6 overflow-y-auto flex-1 overflow-x-hidden min-w-0">
         <div class="w-full space-y-5 sm:space-y-6">
-          @yield('content')
-        </div>
-      </div>
           @yield('content')
         </div>
       </div>
