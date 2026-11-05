@@ -324,15 +324,28 @@
               <label class="text-xs font-bold text-slate-700">Tanggal Acara <span class="text-rose-500">*</span></label>
               <span class="text-[10px] text-cyan-700 font-bold bg-cyan-50 px-2 py-0.5 rounded-md border border-cyan-200">DD-MM-YYYY</span>
             </div>
-            <input 
-              type="text" 
-              name="tanggal_kegiatan"
-              id="tambahTanggalKegiatan"
-              required
-              placeholder="Pilih Tanggal (DD-MM-YYYY)"
-              value="{{ date('Y-m-d') }}"
-              class="datepicker-id w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition cursor-pointer"
-            />
+            <div class="relative flex items-center">
+              <input 
+                type="text" 
+                name="tanggal_kegiatan"
+                id="tambahTanggalKegiatan"
+                required
+                placeholder="Pilih Tanggal (DD-MM-YYYY)"
+                value="{{ date('Y-m-d') }}"
+                class="datepicker-id w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition cursor-pointer"
+              />
+              <button 
+                type="button" 
+                onclick="openDatePicker('tambahTanggalKegiatan')"
+                class="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-cyan-600 transition p-1.5 rounded-lg focus:outline-none cursor-pointer"
+                title="Buka Kalender"
+                aria-label="Pilih Tanggal"
+              >
+                <svg class="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -572,14 +585,27 @@
               <label class="text-xs font-bold text-slate-700">Tanggal Acara <span class="text-rose-500">*</span></label>
               <span class="text-[10px] text-cyan-700 font-bold bg-cyan-50 px-2 py-0.5 rounded-md border border-cyan-200">DD-MM-YYYY</span>
             </div>
-            <input 
-              type="text" 
-              name="tanggal_kegiatan"
-              id="editTanggalKegiatan"
-              required
-              placeholder="Pilih Tanggal (DD-MM-YYYY)"
-              class="datepicker-id w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition cursor-pointer"
-            />
+            <div class="relative flex items-center">
+              <input 
+                type="text" 
+                name="tanggal_kegiatan"
+                id="editTanggalKegiatan"
+                required
+                placeholder="Pilih Tanggal (DD-MM-YYYY)"
+                class="datepicker-id w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition cursor-pointer"
+              />
+              <button 
+                type="button" 
+                onclick="openDatePicker('editTanggalKegiatan')"
+                class="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-cyan-600 transition p-1.5 rounded-lg focus:outline-none cursor-pointer"
+                title="Buka Kalender"
+                aria-label="Pilih Tanggal"
+              >
+                <svg class="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
 

@@ -926,6 +926,22 @@
   <script src="{{ asset('js/flatpickr.min.js') }}"></script>
   <script src="{{ asset('js/flatpickr-id.js') }}"></script>
   <script>
+    // Buka/Tutup Datepicker saat ikon kalender diklik
+    function openDatePicker(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        if (el._flatpickr) {
+          if (el._flatpickr.isOpen) {
+            el._flatpickr.close();
+          } else {
+            el._flatpickr.open();
+          }
+        } else {
+          el.focus();
+        }
+      }
+    }
+
     // Inisialisasi otomatis Datepicker Indonesia (DD-MM-YYYY) untuk seluruh halaman aplikasi
     function initAppDatepickers() {
       if (typeof flatpickr !== "undefined") {
@@ -944,7 +960,7 @@
             altFormat: "d-m-Y", // Format tampilan standar Indonesia: Tanggal-Bulan-Tahun (DD-MM-YYYY)
             dateFormat: "Y-m-d", // Format standar database (YYYY-MM-DD)
             defaultDate: existingVal || null,
-            altInputClass: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition cursor-pointer",
+            altInputClass: "w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition cursor-pointer",
             allowInput: true,
             disableMobile: true
           });
