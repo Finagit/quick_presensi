@@ -62,9 +62,9 @@
 
     <!-- ======================================================== -->
     <!-- SIDEBAR (Kiri, w-64, dark navy/slate-900, teks putih)    -->
-    <!-- hidden md:flex flex-col                                  -->
+    <!-- Posisi FIXED di kiri layar, tidak ikut ter-scroll        -->
     <!-- ======================================================== -->
-    <aside class="w-64 bg-slate-900 text-white hidden md:flex flex-col shrink-0 border-r border-slate-800 h-screen sticky top-0 z-30 shadow-xl">
+    <aside class="w-64 bg-slate-900 text-white hidden md:flex flex-col shrink-0 border-r border-slate-800 h-screen fixed inset-y-0 left-0 z-30 shadow-xl">
       
       <!-- Logo Teks 'QuickPresensi Admin' -->
       <div class="h-16 px-6 border-b border-slate-800/80 flex items-center gap-3 shrink-0">
@@ -178,17 +178,80 @@
         </div>
       </nav>
 
-      <!-- Sidebar Profil Admin (Menempel di Posisi Paling Bawah dengan mt-auto) -->
-      <div class="mt-auto shrink-0 p-4 border-t border-slate-800 bg-slate-950/60">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black' : 'bg-gradient-to-tr from-cyan-500 to-blue-600 text-slate-950 font-black' }} text-sm flex items-center justify-center shrink-0 shadow">
+      <!-- Sidebar Profil Admin (Menempel di Posisi Paling Bawah dengan mt-auto & Dropdown Menu) -->
+      <div class="mt-auto shrink-0 p-3 border-t border-slate-800 bg-slate-950/70 relative">
+        
+        <!-- Dropup Menu Profil Admin (Muncul ke Atas saat Profil Diklik) -->
+        <div 
+          id="sidebarProfileDropdown" 
+          class="hidden absolute bottom-[calc(100%+0.5rem)] left-2.5 right-2.5 bg-slate-900 border border-slate-700/80 rounded-2xl shadow-[0_-10px_35px_rgba(0,0,0,0.6)] backdrop-blur-xl p-2 z-50 transition-all duration-200"
+        >
+          <!-- Info Ringkas Pengguna -->
+          <div class="px-3 py-2.5 border-b border-slate-800/80 mb-1">
+            <p class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">Sedang Masuk Sebagai</p>
+            <p class="text-xs font-bold text-white truncate mt-0.5">{{ Auth::user()->name ?? 'Administrator' }}</p>
+            <p class="text-[11px] text-slate-400 truncate">{{ Auth::user()->email ?? 'admin@quickpresensi.id' }}</p>
+          </div>
+
+          <!-- Menu Item 1: Profil Saya -->
+          <button 
+            type="button" 
+            onclick="openProfileModal(); closeSidebarProfileDropdown();" 
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition text-left cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span class="flex-1">Profil Saya</span>
+          </button>
+
+          <!-- Menu Item 2: Pengaturan Akun -->
+          <button 
+            type="button" 
+            onclick="openAccountSettingsModal(); closeSidebarProfileDropdown();" 
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition text-left cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="flex-1">Pengaturan Akun</span>
+          </button>
+
+          <div class="my-1 border-t border-slate-800/80"></div>
+
+          <!-- Menu Item 3: Logout -->
+          <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button 
+              type="submit" 
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-white hover:bg-rose-500/20 transition text-left cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+              </svg>
+              <span>Logout</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Tombol Profil Admin (Bisa Diklik) -->
+        <button 
+          type="button" 
+          id="sidebarProfileBtn" 
+          onclick="toggleSidebarProfileDropdown(event)"
+          class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-slate-800/60 focus:bg-slate-800/80 transition text-left cursor-pointer group focus:outline-none"
+          aria-expanded="false"
+          aria-haspopup="true"
+        >
+          <div class="w-10 h-10 rounded-xl {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black' : 'bg-gradient-to-tr from-cyan-500 to-blue-600 text-slate-950 font-black' }} text-sm flex items-center justify-center shrink-0 shadow group-hover:scale-105 transition-transform">
             @if(Auth::user() && Auth::user()->isSuperAdmin())
               👑
             @else
               {{ strtoupper(substr(Auth::user()->name ?? 'AD', 0, 2)) }}
             @endif
           </div>
-          <div class="truncate">
+          <div class="truncate flex-1 min-w-0">
             <div class="text-xs font-bold text-white truncate flex items-center gap-1">
               <span>{{ Auth::user()->name ?? 'Administrator' }}</span>
             </div>
@@ -196,7 +259,10 @@
               {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'Super Admin (Owner)' : (Auth::user()->instansi ?? Auth::user()->email ?? 'admin@quickpresensi.id') }}
             </div>
           </div>
-        </div>
+          <svg id="sidebarProfileChevron" class="w-4 h-4 text-slate-400 group-hover:text-cyan-300 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+          </svg>
+        </button>
       </div>
     </aside>
 
@@ -263,9 +329,72 @@
         </div>
       </nav>
 
-      <!-- Profil Admin Mobile (Menempel di Posisi Paling Bawah dengan mt-auto) -->
-      <div class="mt-auto shrink-0 p-4 border-t border-slate-800 bg-slate-950/60">
-        <div class="flex items-center gap-3">
+      <!-- Profil Admin Mobile (Menempel di Posisi Paling Bawah dengan mt-auto & Dropdown) -->
+      <div class="mt-auto shrink-0 p-3 border-t border-slate-800 bg-slate-950/70 relative">
+        
+        <!-- Dropup Menu Profil Mobile -->
+        <div 
+          id="mobileProfileDropdown" 
+          class="hidden absolute bottom-[calc(100%+0.5rem)] left-2 right-2 bg-slate-900 border border-slate-700/80 rounded-2xl shadow-[0_-10px_35px_rgba(0,0,0,0.6)] backdrop-blur-xl p-2 z-50 transition-all duration-200"
+        >
+          <!-- Info Ringkas Pengguna -->
+          <div class="px-3 py-2 border-b border-slate-800/80 mb-1">
+            <p class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">Sedang Masuk Sebagai</p>
+            <p class="text-xs font-bold text-white truncate mt-0.5">{{ Auth::user()->name ?? 'Administrator' }}</p>
+            <p class="text-[11px] text-slate-400 truncate">{{ Auth::user()->email ?? 'admin@quickpresensi.id' }}</p>
+          </div>
+
+          <!-- Menu Item 1: Profil Saya -->
+          <button 
+            type="button" 
+            onclick="openProfileModal(); closeMobileProfileDropdown(); toggleMobileSidebar();" 
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition text-left cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span class="flex-1">Profil Saya</span>
+          </button>
+
+          <!-- Menu Item 2: Pengaturan Akun -->
+          <button 
+            type="button" 
+            onclick="openAccountSettingsModal(); closeMobileProfileDropdown(); toggleMobileSidebar();" 
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition text-left cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="flex-1">Pengaturan Akun</span>
+          </button>
+
+          <div class="my-1 border-t border-slate-800/80"></div>
+
+          <!-- Menu Item 3: Logout -->
+          <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button 
+              type="submit" 
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-white hover:bg-rose-500/20 transition text-left cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+              </svg>
+              <span>Logout</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Tombol Profil Mobile (Bisa Diklik) -->
+        <button 
+          type="button" 
+          id="mobileProfileBtn" 
+          onclick="toggleMobileProfileDropdown(event)"
+          class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-slate-800/60 focus:bg-slate-800/80 transition text-left cursor-pointer group focus:outline-none"
+          aria-expanded="false"
+          aria-haspopup="true"
+        >
           <div class="w-10 h-10 rounded-xl {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black' : 'bg-gradient-to-tr from-cyan-500 to-blue-600 text-slate-950 font-black' }} text-sm flex items-center justify-center shrink-0 shadow">
             @if(Auth::user() && Auth::user()->isSuperAdmin())
               👑
@@ -284,14 +413,18 @@
               {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'Super Admin / Pemilik' : (Auth::user()->role_label ?? 'Administrator Sistem') }}
             </div>
           </div>
-        </div>
+          <svg id="mobileProfileChevron" class="w-4 h-4 text-slate-400 group-hover:text-cyan-300 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+          </svg>
+        </button>
       </div>
     </aside>
 
     <!-- ======================================================== -->
     <!-- BAGIAN KANAN (Main Wrapper: flex-1 flex flex-col)        -->
+    <!-- md:ml-64 agar tidak tertutup Sidebar Fixed di kiri       -->
     <!-- ======================================================== -->
-    <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden @yield('main-bg', 'bg-slate-50')">
+    <div class="flex-1 flex flex-col min-w-0 md:ml-64 overflow-x-hidden @yield('main-bg', 'bg-slate-50')">
       
       <!-- TOPBAR (Atas): h-16, putih, shadow-sm, px-3 sm:px-6     -->
       <header class="h-16 bg-white shadow-sm flex justify-between items-center px-3 sm:px-6 sticky top-0 z-20 border-b border-slate-100">
@@ -316,24 +449,90 @@
           </div>
         </div>
 
-        <!-- Sisi Kanan: Profil Admin (Nama & Foto Profil Dummy) -->
-        <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
-          <div class="text-right hidden sm:block">
-            <div class="text-xs font-bold text-slate-800 leading-tight">
-              {{ Auth::user()->name ?? 'Administrator' }}
+        <!-- Sisi Kanan: Profil Admin (Bisa Diklik Dropdown) -->
+        <div class="relative shrink-0">
+          <button 
+            type="button" 
+            id="topbarProfileBtn" 
+            onclick="toggleTopbarProfileDropdown(event)"
+            class="flex items-center gap-2.5 sm:gap-3 p-1.5 sm:px-3 sm:py-2 rounded-xl hover:bg-slate-800/40 focus:bg-slate-800/60 transition text-left cursor-pointer group focus:outline-none"
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            <div class="text-right hidden sm:block">
+              <div class="text-xs font-bold text-slate-800 group-hover:text-cyan-600 leading-tight transition">
+                {{ Auth::user()->name ?? 'Administrator' }}
+              </div>
+              <span class="inline-block text-[10px] font-semibold text-slate-400">
+                {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'Super Admin (Owner)' : (Auth::user()->instansi ?? 'Administrator Sistem') }}
+              </span>
             </div>
-            <span class="inline-block text-[10px] font-semibold text-slate-400">
-              {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'Super Admin (Owner)' : (Auth::user()->instansi ?? 'Admin QuickPresensi') }}
-            </span>
-          </div>
 
-          <!-- Foto Profil Dummy / Avatar Estetik -->
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900 text-cyan-400 p-0.5 border-2 border-slate-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
-            <img 
-              src="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'Admin') }}&background=0a0f1c&color=22d3ee&bold=true" 
-              alt="Avatar Admin" 
-              class="w-full h-full object-cover rounded-full"
-            />
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black' : 'bg-gradient-to-tr from-cyan-500 to-blue-600 text-slate-950 font-black' }} text-xs sm:text-sm flex items-center justify-center shrink-0 shadow border border-cyan-400/20 group-hover:scale-105 transition-transform">
+              @if(Auth::user() && Auth::user()->isSuperAdmin())
+                👑
+              @else
+                {{ strtoupper(substr(Auth::user()->name ?? 'AD', 0, 2)) }}
+              @endif
+            </div>
+
+            <svg id="topbarProfileChevron" class="w-4 h-4 text-slate-400 group-hover:text-cyan-500 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+
+          <!-- Dropdown Topbar (Muncul ke Bawah) -->
+          <div 
+            id="topbarProfileDropdown" 
+            class="hidden absolute right-0 top-full mt-2 w-60 bg-slate-900 border border-slate-700/80 rounded-2xl shadow-[0_15px_35px_rgba(0,0,0,0.6)] backdrop-blur-xl p-2 z-50 transition-all duration-200"
+          >
+            <!-- Info Ringkas Pengguna -->
+            <div class="px-3 py-2.5 border-b border-slate-800/80 mb-1">
+              <p class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">Sedang Masuk Sebagai</p>
+              <p class="text-xs font-bold text-white truncate mt-0.5">{{ Auth::user()->name ?? 'Administrator' }}</p>
+              <p class="text-[11px] text-slate-400 truncate">{{ Auth::user()->email ?? 'admin@quickpresensi.id' }}</p>
+            </div>
+
+            <!-- Menu Item 1: Profil Saya -->
+            <button 
+              type="button" 
+              onclick="openProfileModal(); closeTopbarProfileDropdown();" 
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition text-left cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <span class="flex-1">Profil Saya</span>
+            </button>
+
+            <!-- Menu Item 2: Pengaturan Akun -->
+            <button 
+              type="button" 
+              onclick="openAccountSettingsModal(); closeTopbarProfileDropdown();" 
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition text-left cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span class="flex-1">Pengaturan Akun</span>
+            </button>
+
+            <div class="my-1 border-t border-slate-800/80"></div>
+
+            <!-- Menu Item 3: Logout -->
+            <form action="{{ route('logout') }}" method="POST">
+              @csrf
+              <button 
+                type="submit" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-white hover:bg-rose-500/20 transition text-left cursor-pointer"
+              >
+                <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+                <span>Logout</span>
+              </button>
+            </form>
           </div>
         </div>
 
@@ -350,6 +549,134 @@
 
   </div>
 
+  <!-- ======================================================== -->
+  <!-- MODAL: PROFIL SAYA & PENGATURAN AKUN                     -->
+  <!-- ======================================================== -->
+  <div id="userProfileModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <!-- Backdrop gelap blur -->
+    <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity" onclick="closeProfileModal()"></div>
+
+    <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-0">
+      <div class="relative transform overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg text-white">
+        
+        <!-- Header Modal & Switch Tab -->
+        <div class="flex items-center justify-between border-b border-slate-800 px-6 py-4 bg-slate-950/60">
+          <div class="flex items-center gap-2">
+            <button id="tabBtnProfile" onclick="switchProfileTab('profile')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-cyan-400 bg-cyan-500/15 border border-cyan-500/30 transition">
+              Profil Saya
+            </button>
+            <button id="tabBtnSettings" onclick="switchProfileTab('settings')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+              Pengaturan Akun
+            </button>
+          </div>
+          <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- TAB 1: PROFIL SAYA (Tampilan Rincian Profil) -->
+        <div id="tabContentProfile" class="p-6 space-y-5">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black' : 'bg-gradient-to-tr from-cyan-500 to-blue-600 text-slate-950 font-black' }} text-xl flex items-center justify-center shrink-0 shadow-lg">
+              @if(Auth::user() && Auth::user()->isSuperAdmin())
+                👑
+              @else
+                {{ strtoupper(substr(Auth::user()->name ?? 'AD', 0, 2)) }}
+              @endif
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-lg font-bold text-white truncate flex items-center gap-2">
+                <span>{{ Auth::user()->name ?? 'Administrator' }}</span>
+                @if(Auth::user() && Auth::user()->isSuperAdmin())
+                  <span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">OWNER</span>
+                @endif
+              </h3>
+              <p class="text-xs text-cyan-400 mt-0.5 truncate">{{ Auth::user()->email ?? '-' }}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">{{ Auth::user() && Auth::user()->isSuperAdmin() ? 'Super Admin / Pemilik Sistem' : (Auth::user()->role_label ?? 'Administrator Sistem') }}</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/60 rounded-xl p-4 border border-slate-800/80 space-y-3">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-400">Instansi / Universitas:</span>
+              <span class="font-semibold text-slate-200">{{ Auth::user()->instansi ?? 'Tidak Ditentukan' }}</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-400">Hak Akses (Role):</span>
+              <span class="font-semibold {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'text-amber-400' : 'text-cyan-400' }}">{{ strtoupper(Auth::user()->role ?? 'ADMIN') }}</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-400">Status Akun:</span>
+              <span class="font-bold text-emerald-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Aktif</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button type="button" onclick="switchProfileTab('settings')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition shadow-[0_0_15px_rgba(34,211,238,0.3)] cursor-pointer">
+              Ubah Profil / Pengaturan
+            </button>
+            <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer">
+              Tutup
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: PENGATURAN AKUN (Form Edit Nama & Instansi) -->
+        <div id="tabContentSettings" class="p-6 space-y-4 hidden">
+          <form action="{{ route('profile.update') }}" method="POST" class="space-y-4">
+            @csrf
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Nama Lengkap</label>
+              <input 
+                type="text" 
+                name="name" 
+                value="{{ Auth::user()->name ?? '' }}" 
+                required 
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white text-xs transition placeholder-slate-500" 
+                placeholder="Masukkan nama lengkap"
+              >
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Instansi / Universitas</label>
+              <input 
+                type="text" 
+                name="instansi" 
+                value="{{ Auth::user()->instansi ?? '' }}" 
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white text-xs transition placeholder-slate-500" 
+                placeholder="Contoh: Universitas Dian Nuswantoro"
+              >
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Alamat Email (Akun)</label>
+              <input 
+                type="email" 
+                value="{{ Auth::user()->email ?? '' }}" 
+                disabled 
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 text-slate-400 text-xs cursor-not-allowed"
+              >
+              <p class="text-[10px] text-slate-500 mt-1">Email akun tertaut dengan identitas login sistem.</p>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+              <button type="button" onclick="switchProfileTab('profile')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer">
+                Kembali
+              </button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition shadow-[0_0_15px_rgba(34,211,238,0.3)] cursor-pointer">
+                Simpan Perubahan
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
   <script>
     function toggleMobileSidebar() {
       const sidebar = document.getElementById('mobileSidebar');
@@ -364,6 +691,160 @@
         backdrop.classList.remove('hidden');
       }
     }
+
+    // Toggle Dropup Profil di Sidebar Desktop
+    function toggleSidebarProfileDropdown(event) {
+      if (event) event.stopPropagation();
+      const dropdown = document.getElementById('sidebarProfileDropdown');
+      const chevron = document.getElementById('sidebarProfileChevron');
+      if (!dropdown) return;
+      
+      closeTopbarProfileDropdown();
+      closeMobileProfileDropdown();
+
+      const isHidden = dropdown.classList.contains('hidden');
+      if (isHidden) {
+        dropdown.classList.remove('hidden');
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        dropdown.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function closeSidebarProfileDropdown() {
+      const dropdown = document.getElementById('sidebarProfileDropdown');
+      const chevron = document.getElementById('sidebarProfileChevron');
+      if (dropdown && !dropdown.classList.contains('hidden')) {
+        dropdown.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    // Toggle Dropdown Profil di Topbar / Header
+    function toggleTopbarProfileDropdown(event) {
+      if (event) event.stopPropagation();
+      const dropdown = document.getElementById('topbarProfileDropdown');
+      const chevron = document.getElementById('topbarProfileChevron');
+      if (!dropdown) return;
+
+      closeSidebarProfileDropdown();
+      closeMobileProfileDropdown();
+
+      const isHidden = dropdown.classList.contains('hidden');
+      if (isHidden) {
+        dropdown.classList.remove('hidden');
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        dropdown.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function closeTopbarProfileDropdown() {
+      const dropdown = document.getElementById('topbarProfileDropdown');
+      const chevron = document.getElementById('topbarProfileChevron');
+      if (dropdown && !dropdown.classList.contains('hidden')) {
+        dropdown.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    // Toggle Dropup Profil di Mobile Sidebar
+    function toggleMobileProfileDropdown(event) {
+      if (event) event.stopPropagation();
+      const dropdown = document.getElementById('mobileProfileDropdown');
+      const chevron = document.getElementById('mobileProfileChevron');
+      if (!dropdown) return;
+
+      closeSidebarProfileDropdown();
+      closeTopbarProfileDropdown();
+
+      const isHidden = dropdown.classList.contains('hidden');
+      if (isHidden) {
+        dropdown.classList.remove('hidden');
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        dropdown.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function closeMobileProfileDropdown() {
+      const dropdown = document.getElementById('mobileProfileDropdown');
+      const chevron = document.getElementById('mobileProfileChevron');
+      if (dropdown && !dropdown.classList.contains('hidden')) {
+        dropdown.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    // Modal Profil Saya & Pengaturan Akun
+    function openProfileModal() {
+      switchProfileTab('profile');
+      const modal = document.getElementById('userProfileModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function openAccountSettingsModal() {
+      switchProfileTab('settings');
+      const modal = document.getElementById('userProfileModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('userProfileModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function switchProfileTab(tab) {
+      const tabProfile = document.getElementById('tabContentProfile');
+      const tabSettings = document.getElementById('tabContentSettings');
+      const btnProfile = document.getElementById('tabBtnProfile');
+      const btnSettings = document.getElementById('tabBtnSettings');
+
+      if (tab === 'profile') {
+        tabProfile.classList.remove('hidden');
+        tabSettings.classList.add('hidden');
+        btnProfile.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-cyan-400 bg-cyan-500/15 border border-cyan-500/30 transition";
+        btnSettings.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition";
+      } else {
+        tabProfile.classList.add('hidden');
+        tabSettings.classList.remove('hidden');
+        btnProfile.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition";
+        btnSettings.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-cyan-400 bg-cyan-500/15 border border-cyan-500/30 transition";
+      }
+    }
+
+    // Tutup dropdown ketika klik di luar atau tekan tombol Escape
+    document.addEventListener('click', function(e) {
+      const sidebarBtn = document.getElementById('sidebarProfileBtn');
+      const sidebarDropdown = document.getElementById('sidebarProfileDropdown');
+      if (sidebarDropdown && !sidebarDropdown.contains(e.target) && (!sidebarBtn || !sidebarBtn.contains(e.target))) {
+        closeSidebarProfileDropdown();
+      }
+
+      const topbarBtn = document.getElementById('topbarProfileBtn');
+      const topbarDropdown = document.getElementById('topbarProfileDropdown');
+      if (topbarDropdown && !topbarDropdown.contains(e.target) && (!topbarBtn || !topbarBtn.contains(e.target))) {
+        closeTopbarProfileDropdown();
+      }
+
+      const mobileBtn = document.getElementById('mobileProfileBtn');
+      const mobileDropdown = document.getElementById('mobileProfileDropdown');
+      if (mobileDropdown && !mobileDropdown.contains(e.target) && (!mobileBtn || !mobileBtn.contains(e.target))) {
+        closeMobileProfileDropdown();
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeSidebarProfileDropdown();
+        closeTopbarProfileDropdown();
+        closeMobileProfileDropdown();
+        closeProfileModal();
+      }
+    });
   </script>
 
   @yield('scripts')
