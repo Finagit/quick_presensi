@@ -15,8 +15,10 @@ class SuperAdminSeeder extends Seeder
      */
     public function run(): void
     {
-        // Email pemilik akun Super Admin (Fina Laylali)
+        // Email pemilik akun Super Admin (Fina Layali)
         $superAdminEmail = env('SUPERADMIN_EMAIL', 'ceomuda@gmail.com');
+        $superAdminName = env('SUPERADMIN_NAME', 'Fina Layali');
+        $superAdminPassword = env('SUPERADMIN_PASSWORD', 'admin123');
 
         // 1. Pastikan seluruh akun lain TIDAK memiliki role superadmin (Strictly Single Super Admin)
         User::where('role', 'superadmin')
@@ -27,29 +29,29 @@ class SuperAdminSeeder extends Seeder
         $user = User::where('email', $superAdminEmail)->first();
 
         if ($user) {
-            // Perbarui role menjadi superadmin tanpa mengubah atau menampilkan password
+            // Perbarui identitas, status, dan password akun Super Admin
+            $user->name = $superAdminName;
             $user->role = 'superadmin';
             $user->instansi = 'Owner & Pemilik KuickPresensi';
             $user->is_active = true;
+            $user->password = Hash::make($superAdminPassword);
             $user->save();
 
             UserActivity::create([
                 'user_id' => $user->id,
-                'activity_type' => 'role_elevated',
-                'description' => 'Hak akses akun ditingkatkan menjadi Super Admin (Pemilik Sistem)',
+                'activity_type' => 'superadmin_restored',
+                'description' => 'Akses akun Super Admin (Pemilik Sistem) berhasil dipulihkan',
                 'ip_address' => '127.0.0.1',
                 'user_agent' => 'System/Backend Seeder',
             ]);
 
-            $this->command->info("Akun Super Admin untuk [{$user->email}] berhasil dikonfigurasi.");
+            $this->command->info("Akses akun Super Admin untuk [{$user->email}] berhasil dipulihkan.");
         } else {
             // Buat akun baru jika belum ada
-            $plainPassword = env('SUPERADMIN_PASSWORD') ?: Str::random(16);
-
             $user = User::create([
-                'name' => env('SUPERADMIN_NAME', 'Dani (Pemilik KuickPresensi)'),
+                'name' => $superAdminName,
                 'email' => $superAdminEmail,
-                'password' => Hash::make($plainPassword),
+                'password' => Hash::make($superAdminPassword),
                 'role' => 'superadmin',
                 'instansi' => 'Owner & Pemilik KuickPresensi',
                 'is_active' => true,

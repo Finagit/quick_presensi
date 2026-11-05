@@ -62,7 +62,11 @@ class AuthController extends Controller
             // Pengecekan kecocokan role akun dengan tab login yang dipilih
             $selectedRole = $request->input('login_role');
             if ($selectedRole) {
-                $isAllowed = ($selectedRole === 'admin' && $user->isAdmin()) || ($user->role === $selectedRole);
+                // Super Admin selalu memiliki akses penuh dan diarahkan ke panel admin
+                $isAllowed = $user->isSuperAdmin() 
+                    || ($selectedRole === 'admin' && $user->isAdmin()) 
+                    || ($user->role === $selectedRole);
+
                 if (!$isAllowed) {
                     Auth::logout();
                     $request->session()->invalidate();
