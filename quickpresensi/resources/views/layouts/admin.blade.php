@@ -64,7 +64,7 @@
     <!-- SIDEBAR (Kiri, w-64, dark navy/slate-900, teks putih)    -->
     <!-- hidden md:flex flex-col                                  -->
     <!-- ======================================================== -->
-    <aside class="w-64 bg-slate-900 text-white hidden md:flex flex-col shrink-0 border-r border-slate-800 h-screen h-[100vh] sticky top-0 z-30 shadow-xl">
+    <aside class="w-64 bg-slate-900 text-white hidden md:flex flex-col shrink-0 border-r border-slate-800 h-screen sticky top-0 z-30 shadow-xl">
       
       <!-- Logo Teks 'QuickPresensi Admin' -->
       <div class="h-16 px-6 border-b border-slate-800/80 flex items-center gap-3 shrink-0">
@@ -78,7 +78,7 @@
       </div>
 
       <!-- Daftar Menu Navigasi & Logout -->
-      <nav class="px-4 py-5 space-y-1.5 overflow-y-auto min-h-0">
+      <nav class="flex-1 overflow-y-auto px-4 py-5 space-y-1.5 min-h-0">
         <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2">
           Menu Navigasi
         </div>
@@ -224,7 +224,7 @@
       </div>
 
       <!-- Mobile Nav & Logout -->
-      <nav class="px-3 py-4 space-y-1.5 overflow-y-auto min-h-0">
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5 min-h-0">
         <a href="/dashboard" class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->is('dashboard') ? 'bg-cyan-500/15 text-cyan-300 font-bold border border-cyan-500/30' : 'text-slate-200 hover:bg-slate-800' }}">
           <span>Dashboard</span>
         </a>
