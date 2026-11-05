@@ -53,18 +53,18 @@
 
   @yield('styles')
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+<body class="@yield('body-bg', 'bg-slate-50') text-slate-800 antialiased overflow-x-hidden">
 
   <!-- ======================================================== -->
-  <!-- WRAPPER UTAMA: min-h-screen flex bg-slate-50             -->
+  <!-- WRAPPER UTAMA: min-h-screen flex bg-slate-900            -->
   <!-- ======================================================== -->
-  <div class="min-h-screen flex bg-slate-50 overflow-x-hidden w-full">
+  <div class="min-h-screen flex @yield('wrapper-bg', 'bg-slate-900') overflow-x-hidden w-full">
 
     <!-- ======================================================== -->
     <!-- SIDEBAR (Kiri, w-64, dark navy/slate-900, teks putih)    -->
     <!-- hidden md:flex flex-col                                  -->
     <!-- ======================================================== -->
-    <aside class="w-64 bg-slate-900 text-white hidden md:flex flex-col shrink-0 border-r border-slate-800 min-h-screen sticky top-0 h-screen z-30">
+    <aside class="w-64 bg-slate-900 text-white hidden md:flex flex-col shrink-0 border-r border-slate-800 h-screen sticky top-0 z-30 shadow-xl">
       
       <!-- Logo Teks 'QuickPresensi Admin' -->
       <div class="h-16 px-6 border-b border-slate-800/80 flex items-center gap-3">
@@ -259,7 +259,7 @@
     <!-- ======================================================== -->
     <!-- BAGIAN KANAN (Main Wrapper: flex-1 flex flex-col)        -->
     <!-- ======================================================== -->
-    <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+    <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden @yield('main-bg', 'bg-slate-50')">
       
       <!-- TOPBAR (Atas): h-16, putih, shadow-sm, px-3 sm:px-6     -->
       <header class="h-16 bg-white shadow-sm flex justify-between items-center px-3 sm:px-6 sticky top-0 z-20 border-b border-slate-100">
@@ -308,7 +308,7 @@
       </header>
 
       <!-- Area Konten Utama (Ditampilkan Tepat 1 Kali) -->
-      <div class="p-3.5 sm:p-5 lg:p-6 overflow-y-auto flex-1 overflow-x-hidden min-w-0">
+      <div class="@yield('content-padding', 'p-3.5 sm:p-5 lg:p-6') flex-1 overflow-x-hidden min-w-0">
         <div class="w-full space-y-5 sm:space-y-6">
           @yield('content')
         </div>

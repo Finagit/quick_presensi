@@ -42,24 +42,15 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         $user = auth()->user();
         $isSuperAdmin = $user && $user->isSuperAdmin();
 
-        if ($isSuperAdmin) {
-            $kegiatanBase = \App\Models\Kegiatan::query();
-            $presensiBase = \App\Models\Presensi::query();
-            $totalPengguna = \App\Models\User::count();
-            $totalPesertaRole = \App\Models\User::where('role', 'peserta')->count();
-            $totalAdminRole = \App\Models\User::whereIn('role', ['admin', 'superadmin'])->count();
-            $penggunaAktifMingguIni = \App\Models\User::where('last_active_at', '>=', \Carbon\Carbon::now()->subDays(7))->count();
-        } else {
-            // Multi-Tenancy: Admin hanya melihat statistik kegiatan & peserta miliknya sendiri
-            $myKegiatanIds = \App\Models\Kegiatan::where('id_panitia', $user->id)->pluck('id_kegiatan');
-            $kegiatanBase = \App\Models\Kegiatan::where('id_panitia', $user->id);
-            $presensiBase = \App\Models\Presensi::whereIn('id_kegiatan', $myKegiatanIds);
-            $totalPesertaDistinct = (clone $presensiBase)->distinct('nim')->count('nim');
-            $totalPengguna = $totalPesertaDistinct + 1; // Peserta unik + Admin sendiri
-            $totalPesertaRole = $totalPesertaDistinct;
-            $totalAdminRole = 1;
-            $penggunaAktifMingguIni = (clone $presensiBase)->where('waktu_hadir', '>=', \Carbon\Carbon::now()->subDays(7))->distinct('nim')->count('nim') + 1;
-        }
+        // 1. Ambil seluruh data kegiatan dan presensi dari database (Semua Kegiatan & Peserta)
+        $kegiatanBase = \App\Models\Kegiatan::query();
+        $presensiBase = \App\Models\Presensi::query();
+
+        // Statistik Pengguna
+        $totalPengguna = \App\Models\User::count();
+        $totalPesertaRole = \App\Models\User::where('role', 'peserta')->count();
+        $totalAdminRole = \App\Models\User::whereIn('role', ['admin', 'superadmin'])->count();
+        $penggunaAktifMingguIni = \App\Models\User::where('last_active_at', '>=', \Carbon\Carbon::now()->subDays(7))->count();
 
         // Statistik Kegiatan
         $totalKegiatan = (clone $kegiatanBase)->count();
@@ -67,15 +58,20 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         $kegiatanSelesai = (clone $kegiatanBase)->where('status_kegiatan', 'selesai')->count();
         $kegiatanHariIni = (clone $kegiatanBase)->whereDate('tanggal_kegiatan', \Carbon\Carbon::today())->count();
 
-        // Statistik Presensi & Kehadiran
+        // Statistik Presensi Keseluruhan
         $totalPresensi = (clone $presensiBase)->count();
         $presensiHadir = (clone $presensiBase)->where('status', 'hadir')->count();
         $presensiTerlambat = (clone $presensiBase)->where('status', 'terlambat')->count();
         $tingkatKehadiran = $totalPresensi > 0 ? round(($presensiHadir / $totalPresensi) * 100, 1) : 100.0;
-        $totalPeserta = (clone $presensiBase)->distinct('nim')->count('nim');
+        
+        // Total Peserta Unik dari presensi / mahasiswa
+        $distinctNims = (clone $presensiBase)->distinct('nim')->count('nim');
+        $totalMahasiswa = \App\Models\Mahasiswa::count();
+        $totalPeserta = max($distinctNims, $totalMahasiswa);
+
         $presensiHariIni = (clone $presensiBase)->whereDate('waktu_hadir', \Carbon\Carbon::today())->count();
 
-        // Data Grafik Harian (7 Hari Terakhir)
+        // 2. Data Grafik Harian (7 Hari Terakhir) dari Seluruh Peserta & Kegiatan
         $dailyLabels = [];
         $dailyHadir = [];
         $dailyTerlambat = [];
@@ -91,7 +87,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
             $dailyTotal[] = $hadirCount + $terlambatCount;
         }
 
-        // Data Grafik Mingguan (4 Minggu Terakhir)
+        // 3. Data Grafik Mingguan (4 Minggu Terakhir) dari Seluruh Peserta & Kegiatan
         $weeklyLabels = [];
         $weeklyHadir = [];
         $weeklyTerlambat = [];

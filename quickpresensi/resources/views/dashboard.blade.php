@@ -2,6 +2,10 @@
 
 @section('title', 'KuickPresensi - Dashboard Utama')
 @section('page-title', 'Dashboard Utama')
+@section('body-bg', 'bg-[#040817]')
+@section('wrapper-bg', 'bg-[#040817]')
+@section('main-bg', 'bg-[#040817]')
+@section('content-padding', 'p-3.5 sm:p-5 lg:p-6')
 
 @section('styles')
 <style>
@@ -62,7 +66,7 @@
 @endsection
 
 @section('content')
-  <div class="relative -m-3.5 sm:-m-5 lg:-m-6 p-3.5 sm:p-5 lg:p-8 min-h-[calc(100vh-4rem)] bg-[#040817] text-white overflow-hidden space-y-5 sm:space-y-6">
+  <div class="relative text-white overflow-hidden space-y-5 sm:space-y-6">
 
     <!-- Efek Dekorasi Cahaya Latar Belakang -->
     <div class="absolute -top-32 -left-32 w-[600px] h-[600px] bg-gradient-to-br from-blue-700/25 via-cyan-600/15 to-transparent rounded-full blur-[100px] pointer-events-none animate-pulse-glow"></div>
