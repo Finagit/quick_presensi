@@ -238,7 +238,7 @@
             </div>
           @endif
 
-          <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
+          <form action="{{ route('login.post') }}" method="POST" class="space-y-4" autocomplete="off">
             @csrf
 
             <!-- Tab Pilihan Role -->
@@ -274,9 +274,11 @@
               <input 
                 type="email" 
                 name="email" 
+                id="email"
                 required 
                 value="{{ old('email') }}"
                 placeholder="nama@email.com"
+                autocomplete="off"
                 class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
               />
             </div>
@@ -290,7 +292,9 @@
                   name="password" 
                   id="password"
                   required 
+                  value=""
                   placeholder="••••••••"
+                  autocomplete="new-password"
                   class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
                 />
                 <button 
@@ -417,6 +421,20 @@
 
       const currentRole = document.getElementById('login_role').value || 'peserta';
       setRole(currentRole);
+
+      // Pastikan input password selalu kosong saat halaman dimuat
+      const passwordInput = document.getElementById('password');
+      if (passwordInput) {
+        passwordInput.value = '';
+      }
+
+      @if(session('status'))
+        // Jika baru saja logout, pastikan input email dikosongkan
+        const emailInput = document.getElementById('email');
+        if (emailInput) {
+          emailInput.value = '';
+        }
+      @endif
     });
   </script>
 

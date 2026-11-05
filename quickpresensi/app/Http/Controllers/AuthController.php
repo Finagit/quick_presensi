@@ -22,7 +22,11 @@ class AuthController extends Controller
                 : redirect()->route('scanner.index');
         }
 
-        return view('login');
+        return response()
+            ->view('login')
+            ->header('Cache-Control', 'no-cache, no-store, max-age=0, must-revalidate')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', 'Sun, 02 Jan 1990 00:00:00 GMT');
     }
 
     /**
@@ -128,7 +132,13 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login')->with('status', 'Anda telah berhasil logout.');
+        return redirect('/login')
+            ->with('status', 'Anda telah berhasil logout.')
+            ->withHeaders([
+                'Cache-Control' => 'no-cache, no-store, max-age=0, must-revalidate',
+                'Pragma' => 'no-cache',
+                'Expires' => 'Sun, 02 Jan 1990 00:00:00 GMT',
+            ]);
     }
 
     /**
