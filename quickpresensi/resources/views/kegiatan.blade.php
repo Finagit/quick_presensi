@@ -126,6 +126,15 @@
               {{ $k->nama_kegiatan }}
             </h4>
 
+            @if(isset($isSuperAdmin) && $isSuperAdmin)
+              <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-[11px] font-semibold">
+                <svg class="w-3 h-3 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+                <span>Penyelenggara: <strong>{{ $k->panitia->name ?? 'Admin' }}</strong> ({{ $k->panitia->instansi ?? 'Instansi Umum' }})</span>
+              </div>
+            @endif
+
             <div class="mt-3 space-y-2 text-sm text-slate-500">
               <!-- Lokasi dengan Tombol Buka di Google Maps -->
               <div class="flex items-center justify-between gap-2 bg-slate-50/80 p-2 rounded-xl border border-slate-100">
@@ -184,8 +193,8 @@
           </div>
         </div>
 
-        <!-- Tombol Aksi: Edit, Layar QR, Rekap Data -->
-        <div class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-2 border-t border-slate-100">
+        <!-- Tombol Aksi: Edit, Layar QR, Rekap Data, Hapus (Multi-Tenancy) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 pt-2 border-t border-slate-100">
           <button 
             type="button" 
             onclick='openEditModal(@json($k))'
@@ -221,6 +230,18 @@
             </svg>
             <span class="truncate">Rekap</span>
           </a>
+
+          <button 
+            type="button" 
+            onclick="confirmDeleteKegiatan('{{ route('kegiatan.destroy', $k->id_kegiatan) }}', '{{ addslashes($k->nama_kegiatan) }}')"
+            class="min-h-[38px] flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] sm:text-xs font-semibold border border-rose-200 transition cursor-pointer"
+            title="Hapus Kegiatan"
+          >
+            <svg class="w-3.5 h-3.5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            <span class="truncate">Hapus</span>
+          </button>
         </div>
 
       </div>
@@ -264,6 +285,16 @@
 
       <form action="{{ route('kegiatan.store') }}" method="POST" class="space-y-4">
         @csrf
+
+        <!-- Penyelenggara Otomatis (Multi-Tenancy) -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+            <span class="text-slate-500 font-medium">Penyelenggara:</span>
+            <span class="text-slate-800 font-bold">{{ auth()->user()->name }}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-800 font-semibold text-[11px]">{{ auth()->user()->instansi ?? 'Administrator' }}</span>
+        </div>
 
         <div class="space-y-1.5">
           <label class="text-xs font-bold text-slate-700">Nama Kegiatan <span class="text-rose-500">*</span></label>
@@ -976,6 +1007,57 @@
         }
       );
     }
+
+    let deleteActionUrl = '';
+    function confirmDeleteKegiatan(url, title) {
+      deleteActionUrl = url;
+      document.getElementById('deleteKegiatanTitle').textContent = '"' + title + '"';
+      document.getElementById('deleteModalBackdrop').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModalBackdrop').classList.add('hidden');
+      deleteActionUrl = '';
+    }
+
+    function executeDeleteKegiatan() {
+      if (deleteActionUrl) {
+        const form = document.getElementById('deleteKegiatanForm');
+        form.action = deleteActionUrl;
+        form.submit();
+      }
+    }
   </script>
+
+  <!-- Form Tersembunyi untuk Hapus Kegiatan -->
+  <form id="deleteKegiatanForm" method="POST" class="hidden">
+    @csrf
+    @method('DELETE')
+  </form>
+
+  <!-- Modal Konfirmasi Hapus Kegiatan -->
+  <div id="deleteModalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+      </div>
+      <div>
+        <h4 class="text-base font-bold text-slate-900">Hapus Kegiatan?</h4>
+        <p class="text-xs text-slate-500 mt-1">
+          Apakah Anda yakin ingin menghapus kegiatan <strong id="deleteKegiatanTitle" class="text-slate-800"></strong>? Tindakan ini juga akan menghapus data kehadiran peserta terkait secara permanen.
+        </p>
+      </div>
+      <div class="flex items-center gap-3 pt-2">
+        <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition cursor-pointer">
+          Batal
+        </button>
+        <button type="button" onclick="executeDeleteKegiatan()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shadow-md shadow-rose-600/20 transition cursor-pointer">
+          Ya, Hapus
+        </button>
+      </div>
+    </div>
+  </div>
 
 @endsection

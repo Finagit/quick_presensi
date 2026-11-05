@@ -193,7 +193,7 @@
               <span>{{ Auth::user()->name ?? 'Administrator' }}</span>
             </div>
             <div class="text-[10px] {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'text-amber-400 font-semibold' : 'text-cyan-400' }} truncate">
-              {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'Super Admin (Owner)' : (Auth::user()->email ?? 'admin@quickpresensi.id') }}
+              {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'Super Admin (Owner)' : (Auth::user()->instansi ?? Auth::user()->email ?? 'admin@quickpresensi.id') }}
             </div>
           </div>
         </div>
@@ -291,7 +291,7 @@
               {{ Auth::user()->name ?? 'Administrator' }}
             </div>
             <span class="inline-block text-[10px] font-semibold text-slate-400">
-              Admin QuickPresensi
+              {{ Auth::user() && Auth::user()->isSuperAdmin() ? 'Super Admin (Owner)' : (Auth::user()->instansi ?? 'Admin QuickPresensi') }}
             </span>
           </div>
 

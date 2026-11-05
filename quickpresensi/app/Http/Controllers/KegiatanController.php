@@ -8,29 +8,49 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class KegiatanController extends Controller
 {
     /**
-     * Menampilkan daftar kegiatan panitia beserta statistiknya.
+     * Menampilkan daftar kegiatan panitia beserta statistiknya (Multi-Tenancy).
+     * Super Admin dapat melihat seluruh kegiatan, sedangkan Admin biasa hanya melihat kegiatan miliknya sendiri.
      */
     public function index()
     {
-        $kegiatans = Kegiatan::with('panitia')
+        $user = Auth::user();
+        $isSuperAdmin = $user && $user->isSuperAdmin();
+
+        $query = Kegiatan::with('panitia')
             ->withCount('presensi')
-            ->orderBy('created_at', 'desc')
-            ->get();
+            ->orderBy('created_at', 'desc');
 
-        // Hitung statistik untuk Banner Hero
-        $totalAktif = Kegiatan::where('status_kegiatan', 'aktif')->count();
-        $totalPeserta = Presensi::count();
-        $totalSelesai = Kegiatan::where('status_kegiatan', 'selesai')->count();
+        if (!$isSuperAdmin) {
+            // Isolasi data: Admin hanya melihat kegiatan yang dibuat oleh akunnya sendiri
+            $query->where('id_panitia', $user->id);
+        }
 
-        return view('kegiatan', compact('kegiatans', 'totalAktif', 'totalPeserta', 'totalSelesai'));
+        $kegiatans = $query->get();
+
+        // Hitung statistik sesuai cakupan hak akses
+        if ($isSuperAdmin) {
+            $totalAktif = Kegiatan::where('status_kegiatan', 'aktif')->count();
+            $totalPeserta = Presensi::count();
+            $totalSelesai = Kegiatan::where('status_kegiatan', 'selesai')->count();
+        } else {
+            $totalAktif = Kegiatan::where('id_panitia', $user->id)->where('status_kegiatan', 'aktif')->count();
+            $totalPeserta = Presensi::whereHas('kegiatan', function ($q) use ($user) {
+                $q->where('id_panitia', $user->id);
+            })->count();
+            $totalSelesai = Kegiatan::where('id_panitia', $user->id)->where('status_kegiatan', 'selesai')->count();
+        }
+
+        return view('kegiatan', compact('kegiatans', 'totalAktif', 'totalPeserta', 'totalSelesai', 'isSuperAdmin'));
     }
 
     /**
      * Menyimpan kegiatan baru yang dibuat oleh panitia.
+     * Identitas pembuat (id_panitia) otomatis disimpan berdasarkan akun admin yang sedang login.
      */
     public function store(Request $request)
     {
@@ -47,8 +67,11 @@ class KegiatanController extends Controller
             'is_dinamis' => 'nullable|boolean',
         ]);
 
-        // Cari ID Panitia default jika belum ada autentikasi sesi penuh
-        $panitiaId = auth()->id() ?? User::where('role', 'panitia')->value('id') ?? 1;
+        // Multi-Tenancy: Pastikan kegiatan terikat secara permanen dengan Admin yang sedang login
+        $panitiaId = Auth::id();
+        if (!$panitiaId) {
+            abort(403, 'Akses Ditolak: Anda harus login sebagai Administrator untuk membuat kegiatan.');
+        }
 
         // Generate Token QR unik & Secret TOTP
         $qrToken = 'SEC-' . strtoupper(Str::random(6));
@@ -76,10 +99,16 @@ class KegiatanController extends Controller
 
     /**
      * Memperbarui data kegiatan panitia termasuk koordinat lokasi.
+     * Verifikasi kepemilikan data (Multi-Tenancy Check) mencegah admin lain mengubah via URL.
      */
     public function update(Request $request, $id)
     {
         $kegiatan = Kegiatan::findOrFail($id);
+
+        // Multi-Tenancy Check: Hanya pemilik kegiatan atau Super Admin yang boleh mengubah data
+        if ($kegiatan->id_panitia !== Auth::id() && !Auth::user()->isSuperAdmin()) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengedit kegiatan milik pihak lain.');
+        }
 
         $validated = $request->validate([
             'nama_kegiatan' => 'required|string|max:200',
@@ -113,16 +142,45 @@ class KegiatanController extends Controller
     }
 
     /**
+     * Menghapus kegiatan beserta data presensinya.
+     * Verifikasi kepemilikan data (Multi-Tenancy Check).
+     */
+    public function destroy($id)
+    {
+        $kegiatan = Kegiatan::findOrFail($id);
+
+        // Multi-Tenancy Check: Hanya pemilik kegiatan atau Super Admin yang boleh menghapus kegiatan
+        if ($kegiatan->id_panitia !== Auth::id() && !Auth::user()->isSuperAdmin()) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menghapus kegiatan milik pihak lain.');
+        }
+
+        $nama = $kegiatan->nama_kegiatan;
+        $kegiatan->delete();
+
+        return redirect()->route('kegiatan.index')->with('success', 'Kegiatan "' . $nama . '" beserta data presensinya berhasil dihapus.');
+    }
+
+    /**
      * Menampilkan layar display QR Code dinamis untuk proyektor/panitia.
+     * Multi-Tenancy Check diterapkan jika ID spesifik diminta via URL.
      */
     public function layarQr($id = null)
     {
-        $kegiatan = $id 
-            ? Kegiatan::findOrFail($id) 
-            : Kegiatan::where('status_kegiatan', 'aktif')->latest()->first();
+        $user = Auth::user();
+        $isSuperAdmin = $user && $user->isSuperAdmin();
 
-        if (!$kegiatan) {
-            $kegiatan = Kegiatan::latest()->first();
+        if ($id) {
+            $kegiatan = Kegiatan::findOrFail($id);
+
+            // Multi-Tenancy Check: Cegah akses proyektor kegiatan milik admin lain
+            if ($kegiatan->id_panitia !== $user->id && !$isSuperAdmin) {
+                abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menampilkan Layar QR kegiatan ini.');
+            }
+        } else {
+            // Ambil kegiatan aktif milik admin yang sedang login
+            $baseQuery = $isSuperAdmin ? Kegiatan::query() : Kegiatan::where('id_panitia', $user->id);
+            $kegiatan = (clone $baseQuery)->where('status_kegiatan', 'aktif')->latest('id_kegiatan')->first()
+                     ?? (clone $baseQuery)->latest('id_kegiatan')->first();
         }
 
         // Hitung total kehadiran saat ini
@@ -140,4 +198,3 @@ class KegiatanController extends Controller
         return view('layar-qr', compact('kegiatan', 'totalHadir', 'persentase', 'liveCheckIns'));
     }
 }
-

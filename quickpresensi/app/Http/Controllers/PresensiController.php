@@ -7,6 +7,7 @@ use App\Models\Mahasiswa;
 use App\Models\Presensi;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class PresensiController extends Controller
 {
@@ -78,6 +79,13 @@ class PresensiController extends Controller
         // 2. Periksa Status Sesi Kegiatan
         if ($kegiatan->status_kegiatan !== 'aktif') {
             return $this->responseResult($request, false, 'Sesi kegiatan ini telah ditutup atau selesai.');
+        }
+
+        // Multi-Tenancy Check: Jika dicatat oleh Admin (misal input manual), pastikan kegiatan milik sendiri
+        if (Auth::check() && Auth::user()->isAdmin()) {
+            if ($kegiatan->id_panitia !== Auth::id() && !Auth::user()->isSuperAdmin()) {
+                return $this->responseResult($request, false, 'Akses Ditolak: Anda tidak memiliki izin untuk mencatat presensi pada kegiatan milik pihak lain.');
+            }
         }
 
         // 3. Verifikasi Data Mahasiswa & Simpan Nama yang Diketik Panitia
@@ -191,6 +199,11 @@ class PresensiController extends Controller
     {
         $kegiatan = Kegiatan::findOrFail($id_kegiatan);
 
+        // Multi-Tenancy Check: Admin hanya dapat mengakses laporan kegiatan miliknya sendiri (Super Admin memiliki akses penuh)
+        if ($kegiatan->id_panitia !== Auth::id() && !Auth::user()->isSuperAdmin()) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk melihat laporan rekap kegiatan milik pihak lain.');
+        }
+
         // Query data kehadiran khusus untuk kegiatan yang dipilih
         $query = Presensi::where('id_kegiatan', $id_kegiatan)->with('mahasiswa');
 
@@ -236,8 +249,13 @@ class PresensiController extends Controller
      */
     public function export(Request $request, $id_kegiatan)
     {
-        // 1. Tentukan kegiatan yang akan diekspor secara spesifik (Data Isolation)
+        // 1. Tentukan kegiatan yang akan diekspor secara spesifik (Data Isolation & Multi-Tenancy Check)
         $kegiatan = Kegiatan::findOrFail($id_kegiatan);
+
+        // Multi-Tenancy Check: Admin hanya dapat mengekspor data kegiatan miliknya sendiri (Super Admin memiliki akses penuh)
+        if ($kegiatan->id_panitia !== Auth::id() && !Auth::user()->isSuperAdmin()) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengekspor data kegiatan milik pihak lain.');
+        }
 
         // 2. Ambil data presensi khusus milik kegiatan yang dipilih
         $presensiList = Presensi::where('id_kegiatan', $id_kegiatan)
@@ -293,6 +311,14 @@ class PresensiController extends Controller
     public function liveFeed($id_kegiatan)
     {
         $kegiatan = Kegiatan::findOrFail($id_kegiatan);
+
+        // Multi-Tenancy Check jika user terautentikasi sebagai Admin
+        if (Auth::check() && Auth::user()->isAdmin()) {
+            if ($kegiatan->id_panitia !== Auth::id() && !Auth::user()->isSuperAdmin()) {
+                return response()->json(['error' => 'Akses ditolak.'], 403);
+            }
+        }
+
         $totalHadir = $kegiatan->presensi()->count();
         $persentase = $kegiatan->kuota_peserta > 0 
             ? round(($totalHadir / $kegiatan->kuota_peserta) * 100) 
