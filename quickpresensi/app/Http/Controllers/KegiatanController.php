@@ -54,6 +54,15 @@ class KegiatanController extends Controller
      */
     public function store(Request $request)
     {
+        // Normalisasi format tanggal jika dikirim dalam bentuk DD-MM-YYYY atau DD/MM/YYYY
+        if ($request->filled('tanggal_kegiatan')) {
+            $tgl = trim($request->input('tanggal_kegiatan'));
+            if (preg_match('/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/', $tgl, $matches)) {
+                $formatted = sprintf('%04d-%02d-%02d', $matches[3], $matches[2], $matches[1]);
+                $request->merge(['tanggal_kegiatan' => $formatted]);
+            }
+        }
+
         $validated = $request->validate([
             'nama_kegiatan' => 'required|string|max:200',
             'kategori' => 'nullable|string|max:100',
@@ -108,6 +117,15 @@ class KegiatanController extends Controller
         // Multi-Tenancy Check: Hanya pemilik kegiatan atau Super Admin yang boleh mengubah data
         if ($kegiatan->id_panitia !== Auth::id() && !Auth::user()->isSuperAdmin()) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengedit kegiatan milik pihak lain.');
+        }
+
+        // Normalisasi format tanggal jika dikirim dalam bentuk DD-MM-YYYY atau DD/MM/YYYY
+        if ($request->filled('tanggal_kegiatan')) {
+            $tgl = trim($request->input('tanggal_kegiatan'));
+            if (preg_match('/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/', $tgl, $matches)) {
+                $formatted = sprintf('%04d-%02d-%02d', $matches[3], $matches[2], $matches[1]);
+                $request->merge(['tanggal_kegiatan' => $formatted]);
+            }
         }
 
         $validated = $request->validate([

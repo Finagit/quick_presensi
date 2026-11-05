@@ -320,13 +320,18 @@
           </div>
 
           <div class="space-y-1.5">
-            <label class="text-xs font-bold text-slate-700">Tanggal Acara <span class="text-rose-500">*</span></label>
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700">Tanggal Acara <span class="text-rose-500">*</span></label>
+              <span class="text-[10px] text-cyan-700 font-bold bg-cyan-50 px-2 py-0.5 rounded-md border border-cyan-200">DD-MM-YYYY</span>
+            </div>
             <input 
-              type="date" 
+              type="text" 
               name="tanggal_kegiatan"
+              id="tambahTanggalKegiatan"
               required
+              placeholder="Pilih Tanggal (DD-MM-YYYY)"
               value="{{ date('Y-m-d') }}"
-              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition"
+              class="datepicker-id w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition cursor-pointer"
             />
           </div>
         </div>
@@ -563,13 +568,17 @@
           </div>
 
           <div class="space-y-1.5">
-            <label class="text-xs font-bold text-slate-700">Tanggal Acara <span class="text-rose-500">*</span></label>
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700">Tanggal Acara <span class="text-rose-500">*</span></label>
+              <span class="text-[10px] text-cyan-700 font-bold bg-cyan-50 px-2 py-0.5 rounded-md border border-cyan-200">DD-MM-YYYY</span>
+            </div>
             <input 
-              type="date" 
+              type="text" 
               name="tanggal_kegiatan"
               id="editTanggalKegiatan"
               required
-              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition"
+              placeholder="Pilih Tanggal (DD-MM-YYYY)"
+              class="datepicker-id w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition cursor-pointer"
             />
           </div>
         </div>
@@ -778,6 +787,10 @@
     const defaultCoords = [-6.2088, 106.8456]; // Pusat default (Jakarta / Indonesia)
 
     function openCreateModal() {
+      const tambahInput = document.getElementById('tambahTanggalKegiatan');
+      if (tambahInput && tambahInput._flatpickr && !tambahInput.value) {
+        tambahInput._flatpickr.setDate("{{ date('Y-m-d') }}", true);
+      }
       document.getElementById('modalBackdrop').classList.remove('hidden');
     }
 
@@ -799,9 +812,17 @@
       document.getElementById('editNamaKegiatan').value = k.nama_kegiatan || '';
       document.getElementById('editKategori').value = k.kategori || '';
       
-      // Format Tanggal (YYYY-MM-DD)
+      // Format Tanggal (Standard DD-MM-YYYY untuk Tampilan, YYYY-MM-DD untuk Backend)
       if (k.tanggal_kegiatan) {
-        document.getElementById('editTanggalKegiatan').value = k.tanggal_kegiatan.split('T')[0];
+        const rawDate = k.tanggal_kegiatan.split('T')[0];
+        const editDateInput = document.getElementById('editTanggalKegiatan');
+        if (editDateInput) {
+          if (editDateInput._flatpickr) {
+            editDateInput._flatpickr.setDate(rawDate, true);
+          } else {
+            editDateInput.value = rawDate;
+          }
+        }
       }
       
       // Format Waktu

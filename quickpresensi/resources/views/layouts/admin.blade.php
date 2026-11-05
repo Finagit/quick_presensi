@@ -51,6 +51,81 @@
     }
   </style>
 
+  <!-- Flatpickr CSS (Indonesian Datepicker Format DD-MM-YYYY) -->
+  <link rel="stylesheet" href="{{ asset('css/flatpickr.min.css') }}">
+  <style>
+    /* Styling Flatpickr agar harmonis dengan tema QuickPresensi */
+    .flatpickr-calendar {
+      background: #0f172a !important;
+      border: 1px solid rgba(56, 189, 248, 0.25) !important;
+      box-shadow: 0 15px 35px rgba(2, 6, 23, 0.7) !important;
+      border-radius: 1rem !important;
+      font-family: inherit !important;
+      color: #f8fafc !important;
+    }
+    .flatpickr-calendar.arrowTop:before, .flatpickr-calendar.arrowTop:after {
+      border-bottom-color: #0f172a !important;
+    }
+    .flatpickr-calendar.arrowBottom:before, .flatpickr-calendar.arrowBottom:after {
+      border-top-color: #0f172a !important;
+    }
+    .flatpickr-months {
+      background: #090d16 !important;
+      border-top-left-radius: 1rem;
+      border-top-right-radius: 1rem;
+      padding: 0.5rem 0 !important;
+    }
+    .flatpickr-current-month {
+      color: #f8fafc !important;
+      font-weight: 700 !important;
+    }
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+      background: #090d16 !important;
+      color: #38bdf8 !important;
+      font-weight: 700 !important;
+    }
+    .flatpickr-weekdays {
+      background: #090d16 !important;
+    }
+    span.flatpickr-weekday {
+      color: #94a3b8 !important;
+      font-weight: 700 !important;
+      font-size: 11px !important;
+    }
+    .flatpickr-day {
+      color: #e2e8f0 !important;
+      border-radius: 0.5rem !important;
+      font-weight: 600 !important;
+      font-size: 12px !important;
+    }
+    .flatpickr-day:hover {
+      background: rgba(56, 189, 248, 0.2) !important;
+      border-color: transparent !important;
+      color: #38bdf8 !important;
+    }
+    .flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange {
+      background: #06b6d4 !important;
+      border-color: #06b6d4 !important;
+      color: #020617 !important;
+      font-weight: 800 !important;
+    }
+    .flatpickr-day.today {
+      border-color: #38bdf8 !important;
+      color: #38bdf8 !important;
+    }
+    .flatpickr-day.prevMonthDay, .flatpickr-day.nextMonthDay {
+      color: #475569 !important;
+    }
+    .flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month {
+      color: #94a3b8 !important;
+      fill: #94a3b8 !important;
+    }
+    .flatpickr-months .flatpickr-prev-month:hover, .flatpickr-months .flatpickr-next-month:hover {
+      color: #38bdf8 !important;
+      fill: #38bdf8 !important;
+    }
+  </style>
+
   @yield('styles')
 </head>
 <body class="@yield('body-bg', 'bg-slate-50') text-slate-800 antialiased overflow-x-hidden">
@@ -845,6 +920,39 @@
         closeProfileModal();
       }
     });
+  </script>
+
+  <!-- Flatpickr JS & Locale Indonesia (Format DD-MM-YYYY) -->
+  <script src="{{ asset('js/flatpickr.min.js') }}"></script>
+  <script src="{{ asset('js/flatpickr-id.js') }}"></script>
+  <script>
+    // Inisialisasi otomatis Datepicker Indonesia (DD-MM-YYYY) untuk seluruh halaman aplikasi
+    function initAppDatepickers() {
+      if (typeof flatpickr !== "undefined") {
+        if (flatpickr.l10ns && flatpickr.l10ns.id) {
+          flatpickr.localize(flatpickr.l10ns.id);
+        }
+
+        document.querySelectorAll('.datepicker-id, input[type="date"], input[data-datepicker="indonesia"]').forEach(function(el) {
+          if (el._flatpickr) return; // hindari duplikasi
+
+          const existingVal = el.value || el.getAttribute('value') || '';
+          
+          flatpickr(el, {
+            locale: "id",
+            altInput: true,
+            altFormat: "d-m-Y", // Format tampilan standar Indonesia: Tanggal-Bulan-Tahun (DD-MM-YYYY)
+            dateFormat: "Y-m-d", // Format standar database (YYYY-MM-DD)
+            defaultDate: existingVal || null,
+            altInputClass: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition cursor-pointer",
+            allowInput: true,
+            disableMobile: true
+          });
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", initAppDatepickers);
   </script>
 
   @yield('scripts')
