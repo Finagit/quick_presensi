@@ -330,8 +330,13 @@
 
     </main>
 
+    <!-- Footer Media Sosial Resmi QuickPresensi di Bagian Bawah Halaman Login -->
+    <footer class="w-full relative z-20 px-4 pt-4 pb-2 mt-auto pointer-events-auto">
+      <x-social-media title="Ikuti Media Sosial Kami" />
+    </footer>
+
     <!-- SVG Bentuk Gelombang (Waves) di Bagian Bottom -->
-    <div class="w-full overflow-hidden leading-none pointer-events-none z-0 mt-auto">
+    <div class="w-full overflow-hidden leading-none pointer-events-none z-0">
       <svg 
         class="waves w-full h-[70px] sm:h-[120px] -mb-1" 
         xmlns="http://www.w3.org/2000/svg" 

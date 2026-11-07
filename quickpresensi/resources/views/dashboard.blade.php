@@ -548,6 +548,13 @@
 
     </div>
 
+    <!-- ======================================================== -->
+    <!-- 4. FOOTER DASHBOARD (Follow Us - Media Sosial Resmi)     -->
+    <!-- ======================================================== -->
+    <footer class="pt-6 sm:pt-8 pb-4 border-t border-cyan-500/20 relative z-10">
+      <x-social-media title="Follow Us" />
+    </footer>
+
   </div>
 
   <!-- Chart.js Script dengan Fallback Otomatis -->
