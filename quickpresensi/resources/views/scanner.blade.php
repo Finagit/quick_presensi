@@ -15,7 +15,7 @@
       height: 100%;
       pointer-events: none !important;
       overflow: hidden;
-      z-index: 0;
+      z-index: -1 !important;
     }
 
     .waves {
@@ -23,17 +23,20 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 130px;
-      min-height: 90px;
-      max-height: 180px;
+      height: 95px;
+      min-height: 55px;
+      max-height: 120px;
       pointer-events: none !important;
-      user-select: none;
-      z-index: 0;
+      user-select: none !important;
+      z-index: -1 !important;
     }
 
+    .wave-bg-container,
+    .wave-bg-container *,
     .waves,
     .waves * {
       pointer-events: none !important;
+      user-select: none !important;
     }
 
     .parallax > use {
@@ -96,7 +99,7 @@
   <!-- ======================================================== -->
   <!-- ANIMASI GELOMBANG BIRU MUDA & NAVY LEMBUT DI BACKGROUND  -->
   <!-- ======================================================== -->
-  <div class="wave-bg-container fixed inset-0 pointer-events-none overflow-hidden select-none" style="z-index: 0;" aria-hidden="true">
+  <div class="wave-bg-container fixed inset-0 pointer-events-none overflow-hidden select-none" style="z-index: -1 !important;" aria-hidden="true">
     <!-- Subtle gradient light header background -->
     <div class="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-blue-50/70 via-slate-50/40 to-transparent pointer-events-none"></div>
 
@@ -117,7 +120,7 @@
   <!-- ======================================================== -->
   <!-- KONTEN UTAMA PRESENSI (RESPONSIF, BERSIH & PROPORSIAL)   -->
   <!-- ======================================================== -->
-  <div class="relative z-10 max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-24 sm:pb-20 w-full overflow-x-hidden">
+  <div class="relative max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-32 sm:pb-24 w-full overflow-x-hidden" style="position: relative; z-index: 10; isolation: isolate;">
 
     <!-- ======================================================== -->
     <!-- 1. BAR SAPAAN & DROPDOWN PANDUAN PRESENSI               -->
@@ -378,7 +381,10 @@
     <!-- 5. FORMULIR PRESENSI MANUAL DI BAWAH SCANNER            -->
     <!-- (TAMPIL REAL, LENGKAP INPUT NIM & NAMA, TOMBOL BEKERJA)  -->
     <!-- ======================================================== -->
-    <section class="relative z-20 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-md space-y-3.5">
+    <section 
+      class="relative bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-md space-y-3.5"
+      style="position: relative; z-index: 20; transform: translateZ(0); isolation: isolate;"
+    >
       
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
         <div class="flex items-center gap-2.5">
@@ -406,7 +412,7 @@
       </div>
 
       <!-- Container Formulir Manual (Terbuka dan Siap Digunakan) -->
-      <div id="manualFormWrapper" class="transition-all relative z-20">
+      <div id="manualFormWrapper" class="transition-all relative" style="position: relative; z-index: 25;">
         <form 
           id="formPresensi" 
           action="{{ route('presensi.store') }}" 
@@ -460,7 +466,8 @@
           <button 
             type="submit" 
             id="btnSubmitManual"
-            class="relative z-30 w-full min-h-[48px] bg-gradient-to-r from-[#0B1E48] via-[#122b68] to-[#1E40AF] hover:from-[#132d69] hover:via-[#1a3a8f] hover:to-[#2563EB] active:scale-[0.99] text-white text-xs sm:text-sm font-bold py-3 sm:py-3.5 rounded-xl transition-all duration-200 cursor-pointer shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+            style="position: relative; z-index: 30; transform: translateZ(0);"
+            class="w-full min-h-[48px] bg-gradient-to-r from-[#0B1E48] via-[#122b68] to-[#1E40AF] hover:from-[#132d69] hover:via-[#1a3a8f] hover:to-[#2563EB] active:scale-[0.99] text-white text-xs sm:text-sm font-bold py-3 sm:py-3.5 rounded-xl transition-all duration-200 cursor-pointer shadow-md hover:shadow-lg flex items-center justify-center gap-2"
           >
             <svg class="w-4 h-4 text-cyan-400 rotate-45 -mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
