@@ -8,16 +8,32 @@
     /* ======================================================== */
     /* ANIMASI GELOMBANG CSS (WAVES BIRU MUDA & NAVY)           */
     /* ======================================================== */
+    .wave-bg-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none !important;
+      overflow: hidden;
+      z-index: 0;
+    }
+
     .waves {
       position: absolute;
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 150px;
-      min-height: 100px;
-      max-height: 200px;
-      pointer-events: none;
+      height: 130px;
+      min-height: 90px;
+      max-height: 180px;
+      pointer-events: none !important;
+      user-select: none;
       z-index: 0;
+    }
+
+    .waves,
+    .waves * {
+      pointer-events: none !important;
     }
 
     .parallax > use {
@@ -80,19 +96,19 @@
   <!-- ======================================================== -->
   <!-- ANIMASI GELOMBANG BIRU MUDA & NAVY LEMBUT DI BACKGROUND  -->
   <!-- ======================================================== -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 w-full">
+  <div class="wave-bg-container fixed inset-0 pointer-events-none overflow-hidden select-none" style="z-index: 0;" aria-hidden="true">
     <!-- Subtle gradient light header background -->
-    <div class="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-blue-50/70 via-slate-50/40 to-transparent"></div>
+    <div class="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-blue-50/70 via-slate-50/40 to-transparent pointer-events-none"></div>
 
     <!-- Animated Gentle Waves at bottom -->
-    <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+    <svg class="waves pointer-events-none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
       <defs>
         <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
       </defs>
-      <g class="parallax">
-        <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(219, 234, 254, 0.65)" />
-        <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(191, 219, 254, 0.45)" />
-        <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(147, 197, 253, 0.3)" />
+      <g class="parallax pointer-events-none">
+        <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(219, 234, 254, 0.45)" />
+        <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(191, 219, 254, 0.35)" />
+        <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(147, 197, 253, 0.20)" />
         <use xlink:href="#gentle-wave" x="48" y="7" fill="rgba(30, 58, 138, 0.08)" />
       </g>
     </svg>
@@ -101,7 +117,7 @@
   <!-- ======================================================== -->
   <!-- KONTEN UTAMA PRESENSI (RESPONSIF, BERSIH & PROPORSIAL)   -->
   <!-- ======================================================== -->
-  <div class="relative z-10 max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-6 sm:pb-12 w-full overflow-x-hidden">
+  <div class="relative z-10 max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-24 sm:pb-20 w-full overflow-x-hidden">
 
     <!-- ======================================================== -->
     <!-- 1. BAR SAPAAN & DROPDOWN PANDUAN PRESENSI               -->
@@ -356,21 +372,13 @@
         </div>
 
       </div>
-              title="Nyalakan Senter"
-            >
-              <span id="textFlash">Flash</span>
-            </button>
-          </div>
-        </div>
-
-      </div>
     </section>
 
     <!-- ======================================================== -->
     <!-- 5. FORMULIR PRESENSI MANUAL DI BAWAH SCANNER            -->
     <!-- (TAMPIL REAL, LENGKAP INPUT NIM & NAMA, TOMBOL BEKERJA)  -->
     <!-- ======================================================== -->
-    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-md space-y-3.5">
+    <section class="relative z-20 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-md space-y-3.5">
       
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
         <div class="flex items-center gap-2.5">
@@ -398,7 +406,7 @@
       </div>
 
       <!-- Container Formulir Manual (Terbuka dan Siap Digunakan) -->
-      <div id="manualFormWrapper" class="transition-all">
+      <div id="manualFormWrapper" class="transition-all relative z-20">
         <form 
           id="formPresensi" 
           action="{{ route('presensi.store') }}" 
@@ -452,7 +460,7 @@
           <button 
             type="submit" 
             id="btnSubmitManual"
-            class="w-full min-h-[46px] bg-[#0B1E48] hover:bg-[#132d69] active:scale-[0.99] text-white text-xs sm:text-sm font-bold py-3 sm:py-3.5 rounded-xl transition cursor-pointer shadow-md flex items-center justify-center gap-2"
+            class="relative z-30 w-full min-h-[48px] bg-gradient-to-r from-[#0B1E48] via-[#122b68] to-[#1E40AF] hover:from-[#132d69] hover:via-[#1a3a8f] hover:to-[#2563EB] active:scale-[0.99] text-white text-xs sm:text-sm font-bold py-3 sm:py-3.5 rounded-xl transition-all duration-200 cursor-pointer shadow-md hover:shadow-lg flex items-center justify-center gap-2"
           >
             <svg class="w-4 h-4 text-cyan-400 rotate-45 -mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
