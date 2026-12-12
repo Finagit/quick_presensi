@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KuickPresensi - Panel Super Admin</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+
+  <!-- Tema Global: Hijau Hunter Glosi Estetik -->
+  <link rel="stylesheet" href="css/custom-theme.css">
+
+  <!-- Supabase & Modules -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin-layout.js"></script>
+</head>
+<body class="theme-light-navy bg-app-gradient text-slate-800 antialiased overflow-x-hidden min-h-screen">
+
+  <div class="min-h-screen flex bg-transparent overflow-x-hidden w-full">
+    <div id="sidebar-container"></div>
+
+    <main class="flex-1 md:ml-64 flex flex-col min-h-screen min-w-0 bg-transparent relative">
+      <div id="header-container"></div>
+
+      <div class="flex-1 p-3.5 sm:p-5 lg:p-6 space-y-6">
+
+        <!-- Banner Super Admin -->
+        <div class="card-light p-6 flex items-center justify-between">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-2">
+              <span>👑 Portal Eksekutif Pemilik Sistem</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Super Administrator Control Hub</h2>
+            <p class="text-xs text-emerald-200/90 mt-1">Pemilik Sistem: <strong>Fina Layali</strong> (finanurullayali04@gmail.com)</p>
+          </div>
+          <div class="hidden sm:block text-4xl">👑</div>
+        </div>
+
+        <!-- Executive Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="card-light p-4">
+            <span class="text-xs font-bold text-emerald-200/90 block uppercase">Total Pengguna</span>
+            <div id="saTotalUsers" class="text-2xl font-black text-white mt-1">0</div>
+          </div>
+          <div class="card-light p-4">
+            <span class="text-xs font-bold text-amber-300 block uppercase">Total Admin</span>
+            <div id="saTotalAdmins" class="text-2xl font-black text-amber-300 mt-1">0</div>
+          </div>
+          <div class="card-light p-4">
+            <span class="text-xs font-bold text-teal-300 block uppercase">Total Kegiatan</span>
+            <div id="saTotalKegiatan" class="text-2xl font-black text-teal-300 mt-1">0</div>
+          </div>
+          <div class="card-light p-4">
+            <span class="text-xs font-bold text-emerald-300 block uppercase">Database Online</span>
+            <div class="text-xs font-bold text-emerald-300 mt-2 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Supabase Cloud Connected</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kelola Administrator -->
+        <div class="card-light overflow-hidden space-y-3 p-5">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="text-amber-400">🛡️</span>
+            <span>Daftar Seluruh Administrator Sistem</span>
+          </h3>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-white/5 border-b border-white/10 text-emerald-200/90 font-bold uppercase tracking-wider">
+                  <th class="py-2.5 px-3">Administrator</th>
+                  <th class="py-2.5 px-3">Instansi</th>
+                  <th class="py-2.5 px-3">Role</th>
+                  <th class="py-2.5 px-3 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="saAdminTableBody" class="divide-y divide-slate-700/60">
+                <!-- Injected Rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="footer-container"></div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      const user = await AuthModule.requireAuth(['superadmin', 'super_admin']);
+      if (!user) return;
+
+      AdminLayout.render('superadmin', 'Portal Super Admin');
+
+      const [uRes, kRes] = await Promise.all([
+        window.supabaseClient.from('profiles').select('*'),
+        window.supabaseClient.from('kegiatan').select('*')
+      ]);
+
+      const users = uRes.data || [];
+      const kegiatans = kRes.data || [];
+      const admins = users.filter(u => AuthModule.isAdmin(u));
+
+      document.getElementById('saTotalUsers').textContent = users.length;
+      document.getElementById('saTotalAdmins').textContent = admins.length;
+      document.getElementById('saTotalKegiatan').textContent = kegiatans.length;
+
+      const tbody = document.getElementById('saAdminTableBody');
+      tbody.innerHTML = admins.map(a => {
+        const isSuper = AuthModule.isSuperAdmin(a);
+        return `
+          <tr class="hover:bg-slate-700/40 transition">
+            <td class="py-3 px-3">
+              <div class="font-bold text-white">${a.name}</div>
+              <div class="text-[11px] text-slate-400">${a.email}</div>
+            </td>
+            <td class="py-3 px-3 text-slate-300">${a.instansi || '-'}</td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isSuper ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'}">
+                ${isSuper ? 'SUPER_ADMIN' : 'ADMIN'}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="text-emerald-400 font-bold text-[11px]">● Aktif</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    });
+  </script>
+
+</body>
+</html>
+

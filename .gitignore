@@ -8,3 +8,15 @@ quickpresensi/storage/logs/*.log
 .DS_Store
 Thumbs.db
 
+
+# Referensi jurnal pribadi
+penyusunan artikel/Referensi/
+
+# File sementara
+*.log
+*.tmp
+
+# Rahasia dan konfigurasi
+.env
+.env.*
+!.env.example

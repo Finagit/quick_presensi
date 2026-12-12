@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KuickPresensi - Scanner Presensi Peserta</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- HTML5-QRCode CDN -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { display: none; }
+
+    /* ANIMASI GELOMBANG CSS (WAVES BIRU MUDA & NAVY) */
+    .wave-bg-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none !important;
+      overflow: hidden;
+      z-index: -1 !important;
+    }
+
+    .waves {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 95px;
+      min-height: 55px;
+      max-height: 120px;
+      pointer-events: none !important;
+      user-select: none !important;
+      z-index: -1 !important;
+    }
+
+    .wave-bg-container,
+    .wave-bg-container *,
+    .waves,
+    .waves * {
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+
+    .parallax > use {
+      animation: move-forever 22s cubic-bezier(.55,.5,.45,.5) infinite;
+    }
+    .parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 8s; }
+    .parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 12s; }
+    .parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 16s; }
+    .parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 22s; }
+
+    @keyframes move-forever {
+      0% { transform: translate3d(-90px, 0, 0); }
+      100% { transform: translate3d(85px, 0, 0); }
+    }
+    @keyframes laserPulse {
+      0%, 100% { top: 6%; opacity: 0.85; }
+      50% { top: 92%; opacity: 0.85; }
+    }
+    .animate-laser { animation: laserPulse 2.4s ease-in-out infinite; }
+    #qr-reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      border-radius: 1rem !important;
+    }
+    #qr-reader { border: none !important; }
+  </style>
+
+  <!-- Supabase & Modules -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/presensi.js"></script>
+</head>
+<body class="bg-white text-slate-800 antialiased min-h-screen flex flex-col m-0 p-0 overflow-x-hidden selection:bg-blue-600 selection:text-white">
+
+  <!-- Fullscreen Edge-to-Edge Container -->
+  <main class="w-full min-h-screen flex flex-col justify-between relative overflow-hidden bg-slate-50/50">
+
+    <!-- TOP APP BAR -->
+    <header class="w-full px-4 sm:px-8 lg:px-12 py-3.5 bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200/80 shadow-sm flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200/80 p-1 flex items-center justify-center shrink-0 shadow-sm">
+          <img src="img/logo.png" alt="Logo KuickPresensi" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold text-[#0B1E48] tracking-tight leading-tight">KuickPresensi</h1>
+            <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/80 text-[10px] font-bold">Peserta</span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium">Presensi Scanner QR</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-4">
+        <div class="hidden sm:flex flex-col text-right">
+          <span id="userNameHeader" class="text-xs font-bold text-slate-800 leading-tight">Peserta</span>
+          <span id="userEmailHeader" class="text-[10px] text-slate-500 font-medium">peserta@kuickpresensi.id</span>
+        </div>
+        <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          Peserta
+        </span>
+        <button type="button" onclick="AuthModule.logout()" title="Logout dari Aplikasi" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 border border-slate-200 flex items-center justify-center transition cursor-pointer shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="w-full flex-1 relative z-10 px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8 pb-32 sm:pb-24 min-w-0 overflow-x-hidden">
+
+      <!-- Latar Belakang Gelombang (Negative z-index) -->
+      <div class="wave-bg-container fixed inset-0 pointer-events-none overflow-hidden select-none" style="z-index: -1 !important;" aria-hidden="true">
+        <div class="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-blue-50/70 via-slate-50/40 to-transparent pointer-events-none"></div>
+        <svg class="waves pointer-events-none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+          <defs>
+            <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+          </defs>
+          <g class="parallax pointer-events-none">
+            <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(219, 234, 254, 0.45)" />
+            <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(191, 219, 254, 0.35)" />
+            <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(147, 197, 253, 0.20)" />
+            <use xlink:href="#gentle-wave" x="48" y="7" fill="rgba(30, 58, 138, 0.08)" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Main Body Cards -->
+      <div class="relative max-w-4xl mx-auto space-y-4 sm:space-y-5 w-full overflow-x-hidden" style="position: relative; z-index: 10; isolation: isolate;">
+
+        <!-- 1. Bar Sapaan & Panduan -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white/95 backdrop-blur-md border border-slate-200/80 px-4 sm:px-5 py-3 rounded-2xl shadow-sm">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+            <div class="truncate">
+              <span class="text-xs text-slate-500 font-medium">Selamat datang, </span>
+              <strong id="userNameGreeting" class="text-xs sm:text-sm font-bold text-slate-900">Peserta Kegiatan</strong>
+            </div>
+          </div>
+          <button type="button" onclick="toggleGuideDropdown()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0B1E48] border border-blue-200/80 text-xs font-semibold transition shrink-0 cursor-pointer shadow-sm">
+            <span>Panduan Presensi</span>
+            <svg id="guideDropdownIcon" class="w-3.5 h-3.5 text-blue-600 transform transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+        </div>
+
+        <!-- Panduan Dropdown -->
+        <div id="guideDropdown" class="hidden bg-white border border-blue-100 rounded-2xl p-4 sm:p-5 shadow-md space-y-3 transition-all">
+          <h4 class="text-xs font-bold text-[#0B1E48] uppercase tracking-wider">Petunjuk Presensi QR & Pemecahan Masalah</h4>
+          <ol class="text-xs text-slate-600 space-y-1.5 list-decimal pl-4">
+            <li>Arahkan kamera ke QR Code yang ditampilkan panitia di layar proyektor.</li>
+            <li>Pastikan izin kamera diizinkan di browser Anda untuk memindai QR Code.</li>
+            <li>Jika kamera tidak dapat memindai, gunakan <strong>Formulir Presensi Manual (Input NIM)</strong> di bagian bawah.</li>
+          </ol>
+        </div>
+
+        <!-- 2. Section Kamera Scanner -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-md space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-2 border-b border-slate-100">
+            <div>
+              <h2 class="text-sm font-bold text-[#0B1E48]">Kamera Scanner QR Code</h2>
+              <p class="text-[11px] text-slate-400">Posisikan kode QR di dalam area pemindaian</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200">
+                <span id="cameraStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="cameraStatusText">Menghubungkan Kamera...</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Alert Banner Izin Perangkat Diblokir (Dinamis) -->
+          <div id="permissionAlertBox" class="hidden p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-950 text-xs space-y-2 shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-600 flex items-center justify-center shrink-0 font-bold text-base shadow-sm">🔒</div>
+              <div class="flex-1 space-y-1">
+                <h4 id="permissionAlertTitle" class="font-bold text-amber-950 text-xs sm:text-sm">Izin Perangkat Diblokir</h4>
+                <p id="permissionAlertMessage" class="text-xs text-amber-900 leading-relaxed font-medium">
+                  Akses diblokir. Silakan klik ikon gembok di URL bar browser Anda, ubah izin Kamera dan Lokasi menjadi 'Allow/Izinkan', lalu muat ulang halaman.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1 pl-10">
+              <button type="button" onclick="window.location.reload()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition shadow-sm cursor-pointer flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span>Muat Ulang Halaman</span>
+              </button>
+              <button type="button" onclick="focusManualForm()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-[11px] font-semibold transition cursor-pointer shadow-sm">
+                Gunakan Presensi Manual (Input NIM)
+              </button>
+            </div>
+          </div>
+
+          <!-- Viewport Scanner -->
+          <div class="relative w-full aspect-square max-w-[360px] mx-auto rounded-2xl overflow-hidden bg-slate-900 shadow-inner flex items-center justify-center border-2 border-slate-800">
+            <!-- Laser Animasi -->
+            <div class="absolute inset-x-6 top-6 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_15px_#22d3ee] animate-laser pointer-events-none z-20"></div>
+
+            <div id="qr-reader" class="w-full h-full"></div>
+
+            <!-- Kamera Controls Overlay -->
+            <div class="absolute bottom-3 inset-x-3 flex items-center justify-between z-30">
+              <button type="button" id="btnSwitchCamera" onclick="switchCamera()" class="hidden px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-semibold border border-white/30 transition cursor-pointer">
+                Putar Kamera
+              </button>
+              <button type="button" id="btnToggleFlash" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-md text-amber-300 text-xs font-semibold border border-white/30 transition cursor-pointer">
+                <span id="textFlash">Flash</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Section Formulir Presensi Manual (Opaque & High Z-Index) -->
+        <section 
+          class="relative bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-md space-y-3.5"
+          style="position: relative; z-index: 20; transform: translateZ(0); isolation: isolate;"
+        >
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm">⌨️</div>
+              <div>
+                <h3 class="text-sm font-bold text-[#0B1E48]">Presensi Manual (Input NIM)</h3>
+                <p class="text-[11px] text-slate-400">Alternatif resmi jika kamera tidak dapat membaca QR</p>
+              </div>
+            </div>
+            <button type="button" onclick="toggleManualForm()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+              <span id="textToggleManual">Tutup Formulir Manual</span>
+            </button>
+          </div>
+
+          <div id="manualFormWrapper" class="transition-all relative" style="position: relative; z-index: 25;">
+            <form id="formPresensiManual" class="space-y-3.5 pt-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="space-y-1">
+                  <label class="block text-xs font-bold text-slate-700">Nomor Induk Mahasiswa (NIM) <span class="text-rose-500">*</span></label>
+                  <input type="text" id="inputNim" required placeholder="Contoh: 2110511042" class="w-full min-h-[44px] bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600 transition">
+                </div>
+                <div class="space-y-1">
+                  <label class="block text-xs font-bold text-slate-700">Nama Lengkap Peserta</label>
+                  <input type="text" id="inputNama" placeholder="Contoh: Muhammad Zidan" class="w-full min-h-[44px] bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600 transition">
+                </div>
+              </div>
+
+              <!-- Tombol Kirim Presensi Kehadiran (Z-Index 30) -->
+              <button 
+                type="submit" 
+                id="btnSubmitManual" 
+                style="position: relative; z-index: 30; transform: translateZ(0);"
+                class="w-full min-h-[48px] bg-gradient-to-r from-[#0B1E48] via-[#122b68] to-[#1E40AF] hover:from-[#132d69] hover:via-[#1a3a8f] hover:to-[#2563EB] active:scale-[0.99] text-white text-xs sm:text-sm font-bold py-3 sm:py-3.5 rounded-xl transition-all duration-200 cursor-pointer shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4 text-cyan-400 rotate-45 -mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                <span>Kirim Presensi Kehadiran</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar Mobile -->
+    <nav class="fixed bottom-0 left-0 right-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 py-2.5 flex items-center justify-around z-40 sm:hidden shadow-lg">
+      <a href="scanner.html" class="flex flex-col items-center gap-1 text-[#2563EB] font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+        <span class="text-[10px]">Scanner</span>
+      </a>
+    </nav>
+  </main>
+
+  <script>
+    let html5QrCode = null;
+    let availableCameras = [];
+    let currentCameraIndex = 0;
+    let isFlashOn = false;
+    let userLat = null;
+    let userLon = null;
+
+    const BLOCKED_PERMISSION_MESSAGE = "Akses diblokir. Silakan klik ikon gembok di URL bar browser Anda, ubah izin Kamera dan Lokasi menjadi 'Allow/Izinkan', lalu muat ulang halaman.";
+
+    function toggleGuideDropdown() {
+      const g = document.getElementById('guideDropdown');
+      const icon = document.getElementById('guideDropdownIcon');
+      g.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+
+    function toggleManualForm() {
+      const w = document.getElementById('manualFormWrapper');
+      const t = document.getElementById('textToggleManual');
+      if (w.classList.contains('hidden')) {
+        w.classList.remove('hidden');
+        t.textContent = 'Tutup Formulir Manual';
+      } else {
+        w.classList.add('hidden');
+        t.textContent = 'Buka Formulir Manual';
+      }
+    }
+
+    function focusManualForm() {
+      const w = document.getElementById('manualFormWrapper');
+      const t = document.getElementById('textToggleManual');
+      if (w && w.classList.contains('hidden')) {
+        w.classList.remove('hidden');
+        if (t) t.textContent = 'Tutup Formulir Manual';
+      }
+      const inputNim = document.getElementById('inputNim');
+      if (inputNim) {
+        inputNim.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inputNim.focus();
+      }
+    }
+
+    function showPermissionWarning(type, customMsg) {
+      const box = document.getElementById('permissionAlertBox');
+      const title = document.getElementById('permissionAlertTitle');
+      const msg = document.getElementById('permissionAlertMessage');
+      if (!box || !msg) return;
+
+      if (title) title.textContent = `Izin ${type} Diblokir`;
+      msg.textContent = customMsg || BLOCKED_PERMISSION_MESSAGE;
+      box.classList.remove('hidden');
+    }
+
+    function renderBlockedCameraUI() {
+      const qrElem = document.getElementById('qr-reader');
+      if (!qrElem) return;
+      qrElem.innerHTML = `
+        <div class="w-full h-full p-5 sm:p-6 flex flex-col items-center justify-center text-center text-white space-y-3 z-30">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center text-2xl shadow-lg">🔒</div>
+          <div class="space-y-1">
+            <h3 class="text-sm font-bold text-white">Akses Kamera Diblokir</h3>
+            <p class="text-[11px] text-slate-300 max-w-xs leading-relaxed">
+              ${BLOCKED_PERMISSION_MESSAGE}
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-2 pt-1 w-full max-w-[280px]">
+            <button type="button" onclick="window.location.reload()" class="w-full px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Muat Ulang Halaman</span>
+            </button>
+            <button type="button" onclick="focusManualForm()" class="w-full px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition cursor-pointer">
+              Presensi Manual
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      const user = await AuthModule.requireAuth(['peserta', 'admin', 'superadmin', 'super_admin']);
+      if (!user) return;
+
+      if (document.getElementById('userNameHeader')) document.getElementById('userNameHeader').textContent = user.name;
+      if (document.getElementById('userEmailHeader')) document.getElementById('userEmailHeader').textContent = user.email;
+      if (document.getElementById('userNameGreeting')) document.getElementById('userNameGreeting').textContent = user.name;
+      if (document.getElementById('inputNim') && user.username) document.getElementById('inputNim').value = user.username;
+      if (document.getElementById('inputNama') && user.name) document.getElementById('inputNama').value = user.name;
+
+      // Secara aktif meminta izin akses Kamera menggunakan API navigator.mediaDevices.getUserMedia({ video: true })
+      initCameraAccess();
+
+      // Submit Manual
+      document.getElementById('formPresensiManual').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const nim = document.getElementById('inputNim').value;
+        const nama = document.getElementById('inputNama').value;
+        await processPresensiSubmission(nim, nama, null);
+      });
+    });
+
+    function requestLocationAccess() {
+      // Fitur lokasi dinonaktifkan sesuai permintaan pengguna (presensi cepat)
+    }
+
+    /**
+     * Secara aktif meminta izin akses Kamera menggunakan API navigator.mediaDevices.getUserMedia({ video: true })
+     */
+    async function initCameraAccess() {
+      const qrElem = document.getElementById('qr-reader');
+      if (!qrElem) return;
+
+      const dot = document.getElementById('cameraStatusDot');
+      const text = document.getElementById('cameraStatusText');
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          // Permintaan izin aktif langsung ke hardware kamera
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          
+          // Hentikan stream sementara agar scanner library dapat membukanya kembali dengan parameter optimal
+          stream.getTracks().forEach(track => track.stop());
+
+          // Izin didapatkan, lanjutkan pemindaian QR Code
+          startScannerEngine();
+        } catch (err) {
+          handleCameraError(err);
+        }
+      } else {
+        // Fallback untuk browser lawas / localhost HTTP
+        startScannerEngine();
+      }
+    }
+
+    function handleCameraError(err) {
+      const errName = err ? (err.name || '') : '';
+      const errMsg = err ? (err.message || '') : '';
+      const isDenied = (
+        errName === 'NotAllowedError' || 
+        errName === 'PermissionDeniedError' || 
+        errMsg.toLowerCase().includes('permission denied') || 
+        errMsg.toLowerCase().includes('not allowed')
+      );
+
+      const dot = document.getElementById('cameraStatusDot');
+      const text = document.getElementById('cameraStatusText');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+
+      if (isDenied) {
+        if (text) text.textContent = 'Izin Kamera Diblokir';
+        showPermissionWarning('Kamera', BLOCKED_PERMISSION_MESSAGE);
+        renderBlockedCameraUI();
+      } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+        if (text) text.textContent = 'Kamera Tidak Ditemukan';
+        showPermissionWarning('Kamera', 'Tidak ada perangkat kamera yang terdeteksi di perangkat Anda. Silakan gunakan formulir manual di bawah.');
+      } else {
+        if (text) text.textContent = 'Kamera Gagal Dimuat';
+        showPermissionWarning('Kamera', errMsg || 'Gagal mengakses perangkat kamera.');
+      }
+    }
+
+    function startScannerEngine() {
+      const qrElem = document.getElementById('qr-reader');
+      if (qrElem && typeof Html5Qrcode !== 'undefined') {
+        html5QrCode = new Html5Qrcode("qr-reader");
+        Html5Qrcode.getCameras().then(cameras => {
+          if (cameras && cameras.length) {
+            availableCameras = cameras;
+            currentCameraIndex = cameras.length - 1; // Prioritaskan kamera belakang
+            if (cameras.length > 1) {
+              const btnSwitch = document.getElementById('btnSwitchCamera');
+              if (btnSwitch) btnSwitch.classList.remove('hidden');
+            }
+            startCamera(availableCameras[currentCameraIndex].id);
+          } else {
+            const text = document.getElementById('cameraStatusText');
+            if (text) text.textContent = 'Tidak Ada Kamera';
+          }
+        }).catch(err => {
+          handleCameraError(err);
+        });
+      }
+    }
+
+    function startCamera(cameraId) {
+      if (!html5QrCode) return;
+      const text = document.getElementById('cameraStatusText');
+      const dot = document.getElementById('cameraStatusDot');
+      if (text) text.textContent = 'Kamera Aktif & Memindai';
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+
+      html5QrCode.start(
+        cameraId,
+        { fps: 12, qrbox: 240 },
+        async (decodedText) => {
+          try { html5QrCode.pause(true); } catch(e){}
+          let nim = document.getElementById('inputNim').value;
+          let nama = document.getElementById('inputNama').value;
+          await processPresensiSubmission(nim, nama, decodedText);
+          setTimeout(() => { try { html5QrCode.resume(); } catch(e){} }, 2000);
+        },
+        (err) => {}
+      ).catch(e => {
+        handleCameraError(e);
+      });
+    }
+
+    function switchCamera() {
+      if (!html5QrCode || availableCameras.length < 2) return;
+      currentCameraIndex = (currentCameraIndex + 1) % availableCameras.length;
+      html5QrCode.stop().then(() => startCamera(availableCameras[currentCameraIndex].id));
+    }
+
+    async function processPresensiSubmission(nim, nama, token) {
+      const result = await PresensiModule.submitPresensi({
+        nim,
+        nama,
+        qr_token: token,
+        latitude: userLat,
+        longitude: userLon
+      });
+
+      if (result.success) {
+        alert(`✅ ${result.message}\nNama: ${result.data.nama}\nNIM: ${result.data.nim}\nWaktu: ${result.data.waktu}\nStatus: ${result.data.status_label}\nJarak: ${result.data.jarak}`);
+      } else {
+        alert(`❌ ${result.message}`);
+      }
+    }
+  </script>
+
+</body>
+</html>
+

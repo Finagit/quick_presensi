@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KuickPresensi - Manajemen Kegiatan</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Flatpickr CSS & JS (Format DD-MM-YYYY) -->
+  <link rel="stylesheet" href="css/flatpickr.min.css">
+  <script src="js/flatpickr.min.js"></script>
+  <script src="js/flatpickr-id.js"></script>
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .flatpickr-calendar {
+      background: #0f172a !important;
+      border: 1px solid rgba(56, 189, 248, 0.25) !important;
+      color: #f8fafc !important;
+      border-radius: 1rem !important;
+    }
+  </style>
+
+  <!-- Supabase & Modules -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/admin-layout.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden min-h-screen">
+
+  <div class="min-h-screen flex bg-slate-900 overflow-x-hidden w-full">
+    <!-- Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 md:ml-64 flex flex-col min-h-screen min-w-0 bg-slate-50">
+      <!-- Topbar Header -->
+      <div id="header-container"></div>
+
+      <div class="flex-1 p-3.5 sm:p-5 lg:p-6 space-y-6">
+
+        <!-- Top Title & Action Button -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manajemen Kegiatan</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola jadwal kegiatan, kuota peserta, dan perputaran QR Code dinamis</p>
+          </div>
+          <button 
+            type="button" 
+            onclick="openCreateModal()" 
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1E48] hover:bg-[#132d69] active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>Tambah Kegiatan Baru</span>
+          </button>
+        </div>
+
+        <!-- 3 Summary Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Sesi Aktif</span>
+              <div id="sumKegiatanAktif" class="text-2xl font-black text-slate-900 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Presensi</span>
+              <div id="sumTotalPresensi" class="text-2xl font-black text-slate-900 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Telah Selesai</span>
+              <div id="sumKegiatanSelesai" class="text-2xl font-black text-slate-900 mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm flex items-center gap-3">
+          <svg class="w-5 h-5 text-slate-400 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="inputSearchKegiatan" onkeyup="filterKegiatanList()" placeholder="Cari kegiatan berdasarkan judul atau lokasi..." class="w-full text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none">
+        </div>
+
+        <!-- List Kegiatan Cards -->
+        <div id="kegiatanListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Dynamic cards injected via JS -->
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div id="footer-container"></div>
+    </main>
+  </div>
+
+  <!-- MODAL: BUAT / EDIT KEGIATAN -->
+  <div id="modalKegiatan" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl p-5 sm:p-7 space-y-4 max-h-[90vh] overflow-y-auto border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modalKegiatanTitle" class="text-lg font-bold text-slate-900">Buat Kegiatan Baru</h3>
+        <button type="button" onclick="closeKegiatanModal()" class="p-1 rounded-xl text-slate-400 hover:text-slate-600 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="formKegiatan" class="space-y-3.5">
+        <input type="hidden" id="editKegiatanId" value="">
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-700">Nama Kegiatan <span class="text-rose-500">*</span></label>
+          <input type="text" id="kegNama" required placeholder="Contoh: Seminar Nasional AI 2026" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-cyan-500 transition">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Kategori</label>
+            <input type="text" id="kegKategori" placeholder="Seminar/Workshop" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-cyan-500 transition">
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700">Tanggal Acara <span class="text-rose-500">*</span></label>
+              <span class="text-[10px] text-cyan-700 font-bold bg-cyan-50 px-1.5 py-0.5 rounded border border-cyan-200">DD-MM-YYYY</span>
+            </div>
+            <div class="relative flex items-center">
+              <input type="text" id="kegTanggal" required placeholder="DD-MM-YYYY" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-cyan-500 cursor-pointer">
+              <button type="button" onclick="openDatePickerCalendar()" class="absolute right-2 text-cyan-600 hover:text-cyan-800 p-1 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Waktu Mulai <span class="text-rose-500">*</span></label>
+            <input type="time" id="kegMulai" required value="09:00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Waktu Selesai <span class="text-rose-500">*</span></label>
+            <input type="time" id="kegSelesai" required value="12:00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Kuota Peserta <span class="text-rose-500">*</span></label>
+            <input type="number" id="kegKuota" required value="100" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+          </div>
+        </div>
+
+        <!-- Input Lokasi/GPS tersembunyi (Dinonaktifkan) -->
+        <input type="hidden" id="kegLokasi" value="-">
+        <input type="hidden" id="kegLat">
+        <input type="hidden" id="kegLon">
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeKegiatanModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 transition cursor-pointer">Batal</button>
+          <button type="submit" id="btnSaveKegiatan" class="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 font-bold text-xs text-slate-950 transition cursor-pointer">Simpan Kegiatan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let rawKegiatans = [];
+    let flatpickrInstance = null;
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      const user = await AuthModule.requireAuth(['admin', 'superadmin', 'super_admin']);
+      if (!user) return;
+
+      AdminLayout.render('kegiatan', 'Manajemen Kegiatan');
+
+      flatpickrInstance = flatpickr("#kegTanggal", {
+        dateFormat: "d-m-Y",
+        defaultDate: new Date(),
+        locale: "id",
+        allowInput: true
+      });
+
+      await loadKegiatanData(user);
+    });
+
+    function openDatePickerCalendar() {
+      if (flatpickrInstance) flatpickrInstance.open();
+    }
+
+    async function loadKegiatanData(user) {
+      let query = window.supabaseClient.from('kegiatan').select('*').order('id_kegiatan', { ascending: false });
+      
+      // Multi-tenancy: admin hanya melihat miliknya sendiri, superadmin melihat semua
+      if (!AuthModule.isSuperAdmin(user)) {
+        query = query.eq('id_panitia', user.id);
+      }
+
+      const { data: kegiatans } = await query;
+      rawKegiatans = kegiatans || [];
+
+      // Dapatkan presensi
+      const { data: presensis } = await window.supabaseClient.from('presensi').select('*');
+      const allPresensi = presensis || [];
+
+      // Hitung ringkasan
+      const aktifCount = rawKegiatans.filter(k => k.status_kegiatan === 'aktif').length;
+      const selesaiCount = rawKegiatans.filter(k => k.status_kegiatan === 'selesai').length;
+      
+      const myKegiatanIds = rawKegiatans.map(k => k.id_kegiatan);
+      const myPresensi = allPresensi.filter(p => myKegiatanIds.includes(p.id_kegiatan));
+
+      document.getElementById('sumKegiatanAktif').textContent = aktifCount;
+      document.getElementById('sumKegiatanSelesai').textContent = selesaiCount;
+      document.getElementById('sumTotalPresensi').textContent = myPresensi.length;
+
+      renderKegiatanCards(rawKegiatans, myPresensi);
+    }
+
+    function renderKegiatanCards(kegiatans, presensis) {
+      const container = document.getElementById('kegiatanListContainer');
+      if (!kegiatans || kegiatans.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 p-8 space-y-2">
+            <h4 class="text-sm font-bold text-slate-700">Belum Ada Kegiatan Terdaftar</h4>
+            <p class="text-xs text-slate-400">Klik "Tambah Kegiatan Baru" untuk membuat sesi presensi QR dinamis.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = kegiatans.map(k => {
+        const hadirCount = (presensis || []).filter(p => p.id_kegiatan === k.id_kegiatan).length;
+        const isAktif = k.status_kegiatan === 'aktif';
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-4 hover:border-cyan-400/50 transition">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isAktif ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'}">
+                  ${isAktif ? '● Aktif' : 'Selesai'}
+                </span>
+                <span class="text-[11px] font-semibold text-slate-400">${k.kategori || 'Seminar'}</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 leading-snug">${k.nama_kegiatan}</h3>
+              <div class="text-xs text-slate-500 space-y-1 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <span>📅</span><span>${k.tanggal_kegiatan}</span>
+                  <span class="mx-1">•</span>
+                  <span>⏰</span><span>${k.waktu_mulai?.substring(0,5)} - ${k.waktu_selesai?.substring(0,5)} WIB</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div class="text-xs">
+                <span class="text-slate-400">Hadir: </span>
+                <strong class="text-cyan-700">${hadirCount}</strong>
+                <span class="text-slate-400"> / ${k.kuota_peserta || 100}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <a href="layar-qr.html?id=${k.id_kegiatan}" target="_blank" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-400 transition" title="Layar QR Proyektor">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                </a>
+                <a href="rekap.html?id=${k.id_kegiatan}" class="p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition" title="Rekap Kehadiran">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10"/></svg>
+                </a>
+                <button type="button" onclick="openEditModal(${k.id_kegiatan})" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Edit Kegiatan">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button type="button" onclick="deleteKegiatan(${k.id_kegiatan})" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition" title="Hapus Kegiatan">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterKegiatanList() {
+      const q = document.getElementById('inputSearchKegiatan').value.toLowerCase();
+      const filtered = rawKegiatans.filter(k => 
+        k.nama_kegiatan.toLowerCase().includes(q)
+      );
+      renderKegiatanCards(filtered, []);
+    }
+
+    function syncTipePresensiCards() {
+      const radios = document.querySelectorAll('input[name="kegTipePresensi"]');
+      radios.forEach(radio => {
+        const card = radio.closest('.tipe-presensi-card');
+        if (!card) return;
+        if (radio.checked) {
+          if (radio.value === 'Terbuka') {
+            card.classList.add('border-cyan-500', 'bg-cyan-50/80', 'ring-2', 'ring-cyan-500/20', 'shadow-sm');
+            card.classList.remove('border-slate-200', 'bg-white', 'border-indigo-500', 'bg-indigo-50/80', 'ring-indigo-500/20');
+          } else {
+            card.classList.add('border-indigo-500', 'bg-indigo-50/80', 'ring-2', 'ring-indigo-500/20', 'shadow-sm');
+            card.classList.remove('border-slate-200', 'bg-white', 'border-cyan-500', 'bg-cyan-50/80', 'ring-cyan-500/20');
+          }
+        } else {
+          card.classList.remove('border-cyan-500', 'bg-cyan-50/80', 'ring-2', 'ring-cyan-500/20', 'border-indigo-500', 'bg-indigo-50/80', 'ring-indigo-500/20', 'shadow-sm');
+          card.classList.add('border-slate-200', 'bg-white');
+        }
+      });
+    }
+
+    function onTipePresensiChange() {
+      syncTipePresensiCards();
+      const selectedTipe = document.querySelector('input[name="kegTipePresensi"]:checked')?.value || 'Terbuka';
+      const wrapSekolah = document.getElementById('wrapFieldSekolah');
+      const wrapUmum = document.getElementById('wrapFieldUmum');
+      const lblNama = document.getElementById('lblKegNama');
+      const inputNama = document.getElementById('kegNama');
+      const inputLokasi = document.getElementById('kegLokasi');
+      const lblTanggal = document.getElementById('lblKegTanggal');
+      const kegKelas = document.getElementById('kegKelas');
+      const kegMapel = document.getElementById('kegMapel');
+      const kegKategori = document.getElementById('kegKategori');
+
+      if (selectedTipe === 'Tertutup') {
+        // Mode Absensi Sekolah: Munculkan Kelas & Mapel, sembunyikan Penyelenggara/Kategori
+        if (wrapSekolah) wrapSekolah.classList.remove('hidden');
+        if (wrapUmum) wrapUmum.classList.add('hidden');
+        if (lblNama) lblNama.innerHTML = 'Topik / Materi Pembelajaran <span class="text-rose-500">*</span>';
+        if (inputNama) inputNama.placeholder = 'Contoh: Pertemuan 3 - Algoritma Pemrograman';
+        if (inputLokasi) inputLokasi.placeholder = 'Contoh: Ruang Kelas 12 RPL 1 / Lab Komputer';
+        if (lblTanggal) lblTanggal.innerHTML = 'Tanggal Pertemuan <span class="text-rose-500">*</span>';
+        if (kegKelas) kegKelas.setAttribute('required', 'required');
+        if (kegMapel) kegMapel.setAttribute('required', 'required');
+        if (kegKategori) kegKategori.removeAttribute('required');
+      } else {
+        // Mode Acara Umum: Munculkan Penyelenggara/Kategori, sembunyikan Kelas & Mapel
+        if (wrapSekolah) wrapSekolah.classList.add('hidden');
+        if (wrapUmum) wrapUmum.classList.remove('hidden');
+        if (lblNama) lblNama.innerHTML = 'Nama Kegiatan <span class="text-rose-500">*</span>';
+        if (inputNama) inputNama.placeholder = 'Contoh: Seminar Nasional AI 2026';
+        if (inputLokasi) inputLokasi.placeholder = 'Contoh: Auditorium Gd. Rektorat Lt. 3';
+        if (lblTanggal) lblTanggal.innerHTML = 'Tanggal Acara <span class="text-rose-500">*</span>';
+        if (kegKelas) kegKelas.removeAttribute('required');
+        if (kegMapel) kegMapel.removeAttribute('required');
+      }
+    }
+
+    function openCreateModal() {
+      document.getElementById('editKegiatanId').value = '';
+      document.getElementById('modalKegiatanTitle').textContent = 'Buat Sesi Kegiatan / Kelas Baru';
+      document.getElementById('formKegiatan').reset();
+      const defaultRadio = document.querySelector('input[name="kegTipePresensi"][value="Terbuka"]');
+      if (defaultRadio) defaultRadio.checked = true;
+      const kegKelas = document.getElementById('kegKelas');
+      const kegMapel = document.getElementById('kegMapel');
+      const kegKategori = document.getElementById('kegKategori');
+      if (kegKelas) kegKelas.value = '';
+      if (kegMapel) kegMapel.value = '';
+      if (kegKategori) kegKategori.value = '';
+      onTipePresensiChange();
+      if (flatpickrInstance) {
+        flatpickrInstance.setDate(new Date(), true);
+      }
+      document.getElementById('modalKegiatan').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+      const k = rawKegiatans.find(item => item.id_kegiatan == id);
+      if (!k) return;
+      document.getElementById('editKegiatanId').value = k.id_kegiatan;
+      document.getElementById('modalKegiatanTitle').textContent = 'Edit Data Kegiatan / Kelas';
+      document.getElementById('kegNama').value = k.nama_kegiatan || '';
+
+      const tipe = k.tipe_presensi || 'Terbuka';
+      const radioTipe = document.querySelector(`input[name="kegTipePresensi"][value="${tipe}"]`);
+      if (radioTipe) radioTipe.checked = true;
+
+      if (tipe === 'Tertutup') {
+        let extractedKelas = '';
+        let extractedMapel = k.kategori || '';
+        if (k.deskripsi) {
+          k.deskripsi.split('\n').forEach(line => {
+            if (line.startsWith('Kelas: ')) extractedKelas = line.replace('Kelas: ', '').trim();
+            if (line.startsWith('Mata Pelajaran: ')) extractedMapel = line.replace('Mata Pelajaran: ', '').trim();
+          });
+        }
+        const elKelas = document.getElementById('kegKelas');
+        const elMapel = document.getElementById('kegMapel');
+        if (elKelas) elKelas.value = extractedKelas;
+        if (elMapel) elMapel.value = extractedMapel;
+      } else {
+        const elKategori = document.getElementById('kegKategori');
+        if (elKategori) elKategori.value = k.kategori || '';
+      }
+
+      onTipePresensiChange();
+
+      if (flatpickrInstance && k.tanggal_kegiatan) {
+        flatpickrInstance.setDate(k.tanggal_kegiatan, true);
+      } else {
+        document.getElementById('kegTanggal').value = k.tanggal_kegiatan || '';
+      }
+
+      document.getElementById('kegMulai').value = k.waktu_mulai || '09:00';
+      document.getElementById('kegSelesai').value = k.waktu_selesai || '12:00';
+      document.getElementById('kegKuota').value = k.kuota_peserta || 100;
+      document.getElementById('kegLokasi').value = k.lokasi_nama || '';
+      document.getElementById('kegLat').value = k.latitude || '';
+      document.getElementById('kegLon').value = k.longitude || '';
+      document.getElementById('modalKegiatan').classList.remove('hidden');
+    }
+
+    function closeKegiatanModal() {
+      document.getElementById('modalKegiatan').classList.add('hidden');
+    }
+
+    function getCurrentGpsLocation() {
+      // GPS dinonaktifkan
+    }
+
+    document.getElementById('formKegiatan').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const user = await AuthModule.getCurrentUser();
+      const editId = document.getElementById('editKegiatanId').value;
+
+      // Konversi format DD-MM-YYYY ke YYYY-MM-DD untuk standard database
+      let tgl = document.getElementById('kegTanggal').value;
+      if (tgl.includes('-') && tgl.split('-')[0].length === 2) {
+        const [d, m, y] = tgl.split('-');
+        tgl = `${y}-${m}-${d}`;
+      }
+
+      const payload = {
+        nama_kegiatan: document.getElementById('kegNama').value.trim(),
+        kategori: document.getElementById('kegKategori').value.trim() || 'Seminar/Workshop',
+        tanggal_kegiatan: tgl,
+        waktu_mulai: document.getElementById('kegMulai').value,
+        waktu_selesai: document.getElementById('kegSelesai').value,
+        kuota_peserta: parseInt(document.getElementById('kegKuota').value) || 100,
+        lokasi_nama: '-',
+        latitude: null,
+        longitude: null,
+        status_kegiatan: 'aktif'
+      };
+
+      if (editId) {
+        const { error } = await window.supabaseClient.from('kegiatan').update(payload).eq('id_kegiatan', editId);
+        if (error) {
+          alert('Gagal memperbarui kegiatan: ' + error.message);
+          return;
+        }
+      } else {
+        payload.id_panitia = user.id;
+        payload.qr_token = 'SEC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        payload.totp_secret = Math.random().toString(36).substring(2, 18).toUpperCase();
+        payload.is_dinamis = true;
+        const { error } = await window.supabaseClient.from('kegiatan').insert(payload);
+        if (error) {
+          if (error.code === 'PGRST205' || (error.message && error.message.includes('schema cache'))) {
+            alert('Tabel "public.kegiatan" belum dibuat di Supabase Cloud.\nSilakan jalankan skrip SQL di menu SQL Editor Supabase Dashboard Anda terlebih dahulu.');
+          } else {
+            alert('Gagal menambahkan kegiatan: ' + error.message);
+          }
+          return;
+        }
+      }
+
+      closeKegiatanModal();
+      await loadKegiatanData(user);
+    });
+
+    async function deleteKegiatan(id) {
+      if (confirm('Apakah Anda yakin ingin menghapus kegiatan ini beserta seluruh data presensinya?')) {
+        const user = await AuthModule.getCurrentUser();
+        const { error } = await window.supabaseClient.from('kegiatan').delete().eq('id_kegiatan', id);
+        if (error) alert('Gagal menghapus kegiatan: ' + error.message);
+        await loadKegiatanData(user);
+      }
+    }
+  </script>
+
+</body>
+</html>

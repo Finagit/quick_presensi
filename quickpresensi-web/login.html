@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - QuickPresensi</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Animasi CSS infinite scrolling gelombang secara horizontal */
+    .waves {
+      position: relative;
+      width: 100%;
+      height: 12vh;
+      min-height: 80px;
+      max-height: 140px;
+    }
+
+    .parallax > use {
+      animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite;
+    }
+    .parallax > use:nth-child(1) {
+      animation-delay: -2s;
+      animation-duration: 7s;
+    }
+    .parallax > use:nth-child(2) {
+      animation-delay: -3s;
+      animation-duration: 10s;
+    }
+    .parallax > use:nth-child(3) {
+      animation-delay: -4s;
+      animation-duration: 13s;
+    }
+    .parallax > use:nth-child(4) {
+      animation-delay: -5s;
+      animation-duration: 20s;
+    }
+
+    @keyframes move-forever {
+      0% {
+        transform: translate3d(-90px, 0, 0);
+      }
+      100% { 
+        transform: translate3d(85px, 0, 0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .waves {
+        height: 70px;
+        min-height: 70px;
+      }
+    }
+  </style>
+
+  <!-- Supabase & Auth Modules -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+</head>
+<body class="bg-[#06180f] text-white overflow-x-hidden min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Container Utama -->
+  <div class="min-h-screen bg-gradient-to-b from-[#06180f] via-[#0b291b] to-[#04120b] relative overflow-hidden flex flex-col font-sans w-full justify-between">
+
+    <!-- Ambient Glow Visual -->
+    <div class="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-emerald-600/15 rounded-full blur-[130px] pointer-events-none z-0"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-teal-500/12 rounded-full blur-[130px] pointer-events-none z-0"></div>
+
+    <!-- Navbar -->
+    <header class="w-full px-4 sm:px-6 py-4 sm:py-6 flex justify-between items-center z-50">
+      <!-- Kiri: Logo QuickPresensi -->
+      <a href="index.html" class="flex items-center gap-2 sm:gap-2.5 text-xl sm:text-2xl font-black tracking-tight text-white hover:text-emerald-400 transition">
+        <img src="img/logo.png" alt="Logo" class="w-7 h-7 sm:w-8 sm:h-8 object-contain rounded-lg shrink-0">
+        <span class="truncate">QuickPresensi</span>
+      </a>
+
+      <!-- Kanan: Tombol Login & Register -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button 
+          type="button" 
+          onclick="toggleLoginForm()"
+          class="min-h-[40px] px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-emerald-100 bg-[#0f2e21]/80 hover:bg-[#164330] border border-emerald-400/30 backdrop-blur-md transition shadow-sm cursor-pointer"
+        >
+          Login Admin
+        </button>
+        <a 
+          href="register.html" 
+          class="min-h-[40px] flex items-center justify-center px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 hover:from-emerald-400 hover:to-teal-300 shadow-lg shadow-emerald-500/25 hover:scale-105 active:scale-95 transition"
+        >
+          Daftar Admin
+        </a>
+      </div>
+    </header>
+
+    <!-- Konten Utama (Grid) -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center py-8 z-10">
+      
+      <!-- Kolom Kiri (Teks): Badge bilingual, Judul H1 'QuickPresensi', dan deskripsi -->
+      <div class="space-y-5 sm:space-y-6 text-left">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#123624]/90 border border-emerald-400/35 text-emerald-300 text-xs sm:text-sm font-semibold backdrop-blur-md shadow-inner shadow-emerald-500/10">
+          <span class="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>✨ Next-Gen Attendance Solution</span>
+        </div>
+
+        <!-- Judul H1 -->
+        <h1 class="text-3xl sm:text-5xl lg:text-7xl font-black text-white tracking-tight leading-tight break-words">
+          QuickPresensi
+        </h1>
+
+        <!-- Paragraf Penjelasan -->
+        <p class="text-sm sm:text-lg lg:text-xl text-emerald-100/90 font-normal leading-relaxed max-w-xl">
+          Sistem presensi pintar yang terintegrasi dengan <span class="text-emerald-300 font-semibold">Seamless QR Code Scanning</span> dan <span class="text-teal-300 font-semibold">Real-time Geolocation Tracking</span>. Cepat, akurat, dan <span class="text-white font-semibold">highly reliable</span> untuk mendigitalisasi kegiatan Anda.
+        </p>
+
+        <!-- Poin Fitur Tambahan -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 sm:pt-2">
+          <span class="px-3 py-1.5 rounded-xl bg-[#0f2e21]/70 border border-emerald-400/25 text-xs text-emerald-100 flex items-center gap-1.5 backdrop-blur-sm">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Dynamic Anti-fraud QR
+          </span>
+          <span class="px-3 py-1.5 rounded-xl bg-[#0f2e21]/70 border border-emerald-400/25 text-xs text-emerald-100 flex items-center gap-1.5 backdrop-blur-sm">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Presensi Cepat Otomatis
+          </span>
+          <span class="px-3 py-1.5 rounded-xl bg-[#0f2e21]/70 border border-emerald-400/25 text-xs text-emerald-100 flex items-center gap-1.5 backdrop-blur-sm">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Instant Live Export
+          </span>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan (Ilustrasi & Form) -->
+      <div class="w-full flex justify-center lg:justify-end items-center relative min-h-[420px] sm:min-h-[460px]">
+
+        <!-- 1. Illustration Box (Tampil Default) -->
+        <div id="illustration-box" class="flex justify-center transition-all duration-500 w-full">
+          <div class="w-full max-w-md p-6 sm:p-10 rounded-3xl bg-gradient-to-br from-[#1e4d38] via-[#153e2d] to-[#0f2e21] border border-emerald-400/35 backdrop-blur-xl shadow-2xl flex flex-col items-center justify-center text-center relative overflow-hidden" style="box-shadow: 0 20px 45px -10px rgba(4, 18, 11, 0.6), inset 0 1px 1px 0 rgba(255, 255, 255, 0.22);">
+            
+            <div class="absolute -top-16 -right-16 w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-teal-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Ilustrasi QR Code Bercahaya & Radar Laser -->
+            <div class="relative mb-6">
+              <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-emerald-500 to-teal-500 blur-xl opacity-40 animate-pulse"></div>
+              
+              <div class="relative w-36 h-36 sm:w-40 sm:h-40 rounded-3xl bg-[#0a2016]/90 border border-emerald-400/40 p-4 flex flex-col items-center justify-center shadow-2xl backdrop-blur-md">
+                <div class="absolute inset-x-3 top-4 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399] animate-bounce"></div>
+
+                <svg class="w-20 h-20 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                </svg>
+
+                <div class="mt-2 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0c281c] border border-emerald-400/40 text-[10px] font-bold text-emerald-300">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span>SCAN READY</span>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="text-xl font-bold text-white tracking-tight">Presensi Digital Modern</h3>
+            <p class="text-xs text-emerald-100/80 mt-2 max-w-xs leading-relaxed">
+              Tekan tombol di bawah atau tombol Login di navbar untuk membuka form masuk.
+            </p>
+
+            <button 
+              type="button" 
+              onclick="showLoginForm()"
+              class="mt-6 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-950/40 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-2"
+            >
+              <span>Buka Form Login</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Form Login Box (Hijau Hunter Glosi Glassmorphism) -->
+        <div id="form-login-box" class="hidden transition-all duration-500 bg-gradient-to-br from-[#1e4d38] via-[#153e2d] to-[#0f2e21] border border-emerald-400/35 backdrop-blur-xl p-5 sm:p-8 rounded-2xl sm:rounded-3xl w-full max-w-md shadow-2xl relative" style="box-shadow: 0 20px 45px -10px rgba(4, 18, 11, 0.6), inset 0 1px 1px 0 rgba(255, 255, 255, 0.25);">
+          
+          <!-- Tombol Tutup -->
+          <button 
+            type="button" 
+            onclick="hideLoginForm()"
+            class="absolute top-4 right-4 p-1.5 rounded-xl text-emerald-200/70 hover:text-white hover:bg-emerald-500/20 transition-colors cursor-pointer"
+            title="Tutup Form"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          <!-- Judul Form (Khusus Admin & Super Admin) -->
+          <div class="mb-5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-bold text-emerald-300 uppercase tracking-wider mb-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Portal Administrator
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Masuk Akun Admin</h2>
+            <p class="text-xs text-emerald-100/80 mt-1">Khusus Admin & Super Admin untuk mengelola kegiatan dan QR Code.</p>
+          </div>
+
+          <!-- Alert Pesan Error / Status -->
+          <div id="loginAlertBox" class="hidden mb-4 p-3 rounded-xl text-xs font-medium flex items-center gap-2"></div>
+
+          <form id="formLogin" method="POST" action="javascript:void(0);" class="space-y-4" autocomplete="off">
+            <!-- Dummy input tersembunyi untuk mencegah autofill paksa dari browser -->
+            <input type="text" style="display:none" tabindex="-1" autocomplete="false" />
+            <input type="password" style="display:none" tabindex="-1" autocomplete="false" />
+
+            <!-- Hidden input role, default admin -->
+            <input type="hidden" name="login_role" id="login_role" value="admin">
+
+            <!-- Email Input -->
+            <div class="space-y-1.5">
+              <label for="email" class="block text-xs font-semibold text-emerald-100">
+                Alamat Email Admin
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400/70">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                </span>
+                <input 
+                  type="email" 
+                  name="email" 
+                  id="email" 
+                  required 
+                  autocomplete="off"
+                  value=""
+                  placeholder="Contoh: admin@fasilkom.ac.id" 
+                  class="w-full pl-10 pr-4 py-2.5 bg-[#0c2419]/80 border border-emerald-400/30 rounded-xl text-xs sm:text-sm text-white placeholder-emerald-200/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 focus:border-emerald-400 focus:bg-[#103322]/90 transition"
+                >
+              </div>
+            </div>
+
+            <!-- Password Input -->
+            <div class="space-y-1.5">
+              <label for="password" class="block text-xs font-semibold text-emerald-100">
+                Kata Sandi
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400/70">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                  </svg>
+                </span>
+                <input 
+                  type="password" 
+                  name="password" 
+                  id="password" 
+                  required 
+                  autocomplete="new-password"
+                  value=""
+                  placeholder="••••••••" 
+                  class="w-full pl-10 pr-10 py-2.5 bg-[#0c2419]/80 border border-emerald-400/30 rounded-xl text-xs sm:text-sm text-white placeholder-emerald-200/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 focus:border-emerald-400 focus:bg-[#103322]/90 transition"
+                >
+                <button 
+                  type="button" 
+                  onclick="togglePassword()" 
+                  class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-emerald-300/70 hover:text-emerald-100 transition cursor-pointer"
+                >
+                  <svg id="eye-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg id="eye-closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button 
+              type="submit" 
+              id="btnLoginSubmit"
+              class="w-full min-h-[44px] mt-2 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 hover:from-emerald-400 hover:to-teal-300 text-slate-950 shadow-lg shadow-emerald-950/40 active:scale-[0.98] transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span id="btnLoginText">Masuk ke Panel Admin</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </button>
+          </form>
+
+          <!-- Footer Bawah Form -->
+          <div class="mt-4 pt-4 border-t border-emerald-400/20 text-center space-y-2.5">
+            <p class="text-xs text-emerald-100/90">
+              Belum memiliki akun Admin? 
+              <a href="register.html" class="text-emerald-300 hover:text-emerald-200 font-semibold underline transition">
+                Daftar Admin Baru
+              </a>
+            </p>
+            <div class="p-2.5 rounded-xl bg-[#0a2318]/70 border border-emerald-400/30 text-[11px] text-emerald-200 text-left flex items-start gap-2">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span><strong>Info Peserta / Mahasiswa:</strong> Tidak perlu login. Presensi kehadiran dilakukan langsung dengan scan QR Code melalui kamera ponsel / Google Lens.</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Social Media Section Footer -->
+    <div class="w-full py-4 text-center z-10">
+      <div class="inline-flex flex-col items-center gap-2">
+        <span class="text-xs font-semibold text-emerald-200/60 tracking-wider">Ikuti Media Sosial Kami</span>
+        <div class="flex items-center gap-3">
+          <a href="https://www.instagram.com/quickpresensi_1/" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-[#0c261b]/80 hover:bg-[#133a28] border border-emerald-500/20 hover:border-emerald-400/40 text-pink-400 transition" title="Instagram">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <a href="https://www.youtube.com/channel/UCcpC5zX4p6g2vYgm2prXWqw" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-[#0c261b]/80 hover:bg-[#133a28] border border-emerald-500/20 hover:border-emerald-400/40 text-rose-500 transition" title="YouTube">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+          <a href="https://www.tiktok.com/@quickpresensi0" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-[#0c261b]/80 hover:bg-[#133a28] border border-emerald-500/20 hover:border-emerald-400/40 text-emerald-400 transition" title="TikTok">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animasi Gelombang Lembut di Bagian Bawah -->
+    <div class="w-full mt-auto relative z-0">
+      <svg class="waves w-full h-[70px] sm:h-[120px] -mb-1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+        <defs>
+          <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+        </defs>
+        <g class="parallax">
+          <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(52, 211, 153, 0.12)" />
+          <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(45, 106, 79, 0.25)" />
+          <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(27, 67, 50, 0.50)" />
+          <use xlink:href="#gentle-wave" x="48" y="7" fill="rgba(4, 18, 11, 0.95)" />
+        </g>
+      </svg>
+    </div>
+
+  </div>
+
+  <script>
+    function clearLoginInputs() {
+      const form = document.getElementById('formLogin');
+      if (form) {
+        try { form.reset(); } catch(e){}
+      }
+      const emailField = document.getElementById('email');
+      const passField = document.getElementById('password');
+      if (emailField) {
+        emailField.value = '';
+        emailField.defaultValue = '';
+      }
+      if (passField) {
+        passField.value = '';
+        passField.defaultValue = '';
+      }
+    }
+
+    function showLoginForm() {
+      document.getElementById('illustration-box').classList.add('hidden');
+      document.getElementById('form-login-box').classList.remove('hidden');
+      clearLoginInputs();
+      setTimeout(clearLoginInputs, 50);
+      setTimeout(clearLoginInputs, 200);
+      setTimeout(clearLoginInputs, 400);
+    }
+
+    function hideLoginForm() {
+      document.getElementById('form-login-box').classList.add('hidden');
+      document.getElementById('illustration-box').classList.remove('hidden');
+      clearLoginInputs();
+    }
+
+    function toggleLoginForm() {
+      const box = document.getElementById('form-login-box');
+      if (box.classList.contains('hidden')) showLoginForm();
+      else hideLoginForm();
+    }
+
+    function togglePassword() {
+      const pass = document.getElementById('password');
+      const eyeOpen = document.getElementById('eye-open');
+      const eyeClosed = document.getElementById('eye-closed');
+      if (pass.type === 'password') {
+        pass.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+      } else {
+        pass.type = 'password';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+      }
+    }
+
+    function setRole(role) {
+      document.getElementById('login_role').value = 'admin';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const alertBox = document.getElementById('loginAlertBox');
+      const urlParams = new URLSearchParams(window.location.search);
+
+      // 1. Bersihkan kolom login saat dibuka kembali atau setelah logout
+      clearLoginInputs();
+      setTimeout(clearLoginInputs, 100);
+      setTimeout(clearLoginInputs, 300);
+      setTimeout(clearLoginInputs, 600);
+
+      // 2. Tangani status setelah registrasi berhasil
+      if (urlParams.get('registered') === '1') {
+        showLoginForm();
+        localStorage.removeItem('QP_SESSION_USER');
+        alertBox.className = "mb-4 p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-200 text-xs font-medium flex items-center gap-2";
+        alertBox.innerHTML = `
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span>Pendaftaran Admin berhasil! Silakan login menggunakan akun yang baru dibuat.</span>
+        `;
+        alertBox.classList.remove('hidden');
+      } else if (urlParams.get('logout') === '1') {
+        showLoginForm();
+        localStorage.removeItem('QP_SESSION_USER');
+      } else if (urlParams.get('action') === 'login' || window.innerWidth < 640) {
+        showLoginForm();
+      }
+
+      // Bersihkan sekali lagi setelah showLoginForm dipanggil
+      clearLoginInputs();
+      setTimeout(clearLoginInputs, 150);
+
+      // 3. Cek sesi login aktif HANYA jika bukan baru registrasi atau baru logout
+      if (!urlParams.get('registered') && !urlParams.get('logout')) {
+        AuthModule.getCurrentUser().then(user => {
+          if (user && AuthModule.isAdmin(user)) {
+            window.location.href = 'dashboard.html';
+          }
+        });
+      }
+
+      const form = document.getElementById('formLogin');
+      const btnSubmit = document.getElementById('btnLoginSubmit');
+      const textSubmit = document.getElementById('btnLoginText');
+
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        alertBox.classList.add('hidden');
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const role = 'admin';
+
+        if (!email || !password) {
+          alertBox.className = "mb-4 p-3 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-200 text-xs font-medium flex items-center gap-2";
+          alertBox.innerHTML = `
+            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>Mohon masukkan alamat email dan kata sandi Anda.</span>
+          `;
+          alertBox.classList.remove('hidden');
+          return;
+        }
+
+        btnSubmit.disabled = true;
+        textSubmit.textContent = 'Memverifikasi...';
+
+        try {
+          const result = await AuthModule.login(email, password, role);
+
+          if (result && result.success) {
+            alertBox.className = "mb-4 p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-200 text-xs font-medium flex items-center gap-2";
+            alertBox.innerHTML = `
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Login Berhasil! Mengalihkan ke dashboard...</span>
+            `;
+            alertBox.classList.remove('hidden');
+
+            setTimeout(() => {
+              window.location.href = 'dashboard.html';
+            }, 500);
+          } else {
+            alertBox.className = "mb-4 p-3 rounded-xl bg-red-500/20 border border-red-500/30 text-red-200 text-xs font-medium flex items-center gap-2";
+            alertBox.innerHTML = `
+              <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>${(result && result.message) || 'Email atau kata sandi tidak sesuai.'}</span>
+            `;
+            alertBox.classList.remove('hidden');
+            btnSubmit.disabled = false;
+            textSubmit.textContent = 'Masuk ke Panel Admin';
+          }
+        } catch (err) {
+          console.error('Error proses login:', err);
+          alertBox.className = "mb-4 p-3 rounded-xl bg-red-500/20 border border-red-500/30 text-red-200 text-xs font-medium flex items-center gap-2";
+          alertBox.innerHTML = `
+            <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>Terjadi kendala proses masuk: ${err.message || 'Silakan coba beberapa saat lagi.'}</span>
+          `;
+          alertBox.classList.remove('hidden');
+          btnSubmit.disabled = false;
+          textSubmit.textContent = 'Masuk ke Panel Admin';
+        }
+      });
+    });
+
+    // Cegah penempelan autofill saat navigasi balik / cache browser
+    window.addEventListener('pageshow', function() {
+      clearLoginInputs();
+      setTimeout(clearLoginInputs, 50);
+      setTimeout(clearLoginInputs, 150);
+    });
+  </script>
+
+</body>
+</html>
+

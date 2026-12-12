@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Layar QR Proyektor - QuickPresensi</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- QRCode.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          animation: {
+            'laser': 'scanLaser 3s ease-in-out infinite',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            scanLaser: {
+              '0%, 100%': { top: '6%', opacity: '0.2' },
+              '50%': { top: '90%', opacity: '0.85' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+      background: radial-gradient(ellipse at 50% 35%, #184230 0%, #103324 45%, #092016 80%, #04100b 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    #qrcode-canvas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+    #qrcode-canvas canvas {
+      display: block !important;
+      margin: auto !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      width: auto !important;
+      height: auto !important;
+      aspect-ratio: 1 / 1 !important;
+      object-fit: contain !important;
+      border-radius: 12px;
+    }
+    #qrcode-canvas img {
+      display: none !important;
+    }
+  </style>
+
+  <!-- Supabase & Modules -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js?v=2.5"></script>
+  <script src="js/supabase-client.js?v=2.5"></script>
+</head>
+<body class="text-white min-h-screen flex flex-col justify-between relative overflow-x-hidden antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Ambient Glow Effects (Latar Belakang Bergradasi Mewah) -->
+  <div class="fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[550px] bg-emerald-500/15 rounded-full blur-[140px] pointer-events-none"></div>
+  <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-teal-500/10 rounded-full blur-[150px] pointer-events-none"></div>
+
+  <!-- 1. Topbar Header Proyektor (Glossy Hunter Green) -->
+  <header class="w-full px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between z-20 border-b border-emerald-400/20 bg-[#0a2016]/80 backdrop-blur-md shadow-sm">
+    <div class="flex items-center gap-3 sm:gap-4">
+      <a href="kegiatan.html" class="flex items-center gap-2.5 sm:gap-3 group">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 p-0.5 shadow-md shadow-emerald-500/20 flex items-center justify-center group-hover:scale-105 transition">
+          <div class="w-full h-full bg-[#0a2016] rounded-[10px] flex items-center justify-center">
+            <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <span class="text-base sm:text-lg font-black tracking-tight text-white group-hover:text-emerald-300 transition">QuickPresensi</span>
+          <span class="block text-[9px] sm:text-[10px] font-bold text-emerald-400 tracking-wider uppercase">Live Presentation Mode</span>
+        </div>
+      </a>
+
+      <!-- Live Broadcast Badge -->
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold shadow-xs">
+        <span id="liveStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+        <span id="liveStatusText">SIARAN PRESENSI AKTIF</span>
+      </div>
+    </div>
+
+    <!-- Clock -->
+    <div class="hidden md:flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-[#061810]/85 border border-emerald-400/25 text-emerald-200 font-mono text-sm shadow-xs">
+      <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span id="digitalClock" class="font-bold tracking-widest text-white">00:00:00 WIB</span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-2">
+      <!-- Pengaturan IP Wi-Fi Laptop -->
+      <button type="button" onclick="toggleHostSettings()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-emerald-300 transition cursor-pointer shadow-xs" title="Konfigurasi IP Wi-Fi">
+        ⚙️ <span class="hidden lg:inline">Host IP</span>
+      </button>
+
+      <!-- Layar Penuh -->
+      <button type="button" onclick="toggleFullscreen()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition flex items-center gap-1 cursor-pointer shadow-xs">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+        <span class="hidden sm:inline">Fullscreen</span>
+      </button>
+
+      <!-- Keluar ke Manajemen Kegiatan -->
+      <a href="kegiatan.html" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 text-xs font-black transition flex items-center gap-1 shadow-sm">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        <span>Kembali</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- 2. Main Presentation Body -->
+  <main class="flex-1 flex flex-col items-center justify-center px-4 py-6 sm:py-8 z-10 max-w-4xl mx-auto w-full text-center space-y-6">
+
+    <!-- Header Sesi Kegiatan -->
+    <div class="space-y-2">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-xs font-black uppercase tracking-wider shadow-xs">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>Pindai QR Untuk Absensi Sesi Ini</span>
+      </div>
+      <h2 id="dispKegiatanNama" class="text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md">Memuat Kegiatan...</h2>
+      <p id="dispKegiatanInfo" class="text-xs sm:text-sm text-emerald-200/90 font-semibold">Arahkan kamera ponsel / Google Lens langsung ke barcode untuk presensi otomatis.</p>
+    </div>
+
+    <!-- QR Code Center Box (Kartu Hijau Hunter Glosi Mengapung Mewah) -->
+    <div class="relative flex flex-col items-center justify-center p-6 sm:p-9 rounded-3xl bg-gradient-to-br from-[#1e4d38] via-[#153e2d] to-[#0f2e21] border-2 border-emerald-400/50 shadow-[0_20px_50px_rgba(15,46,33,0.35),0_0_40px_rgba(52,211,153,0.22)] backdrop-blur-2xl">
+      <!-- Corner Neon Brackets (Emerald Glow) -->
+      <span class="absolute -top-2 -left-2 w-7 h-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-xl shadow-[0_0_15px_rgba(52,211,153,0.9)]"></span>
+      <span class="absolute -top-2 -right-2 w-7 h-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-xl shadow-[0_0_15px_rgba(52,211,153,0.9)]"></span>
+      <span class="absolute -bottom-2 -left-2 w-7 h-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-xl shadow-[0_0_15px_rgba(52,211,153,0.9)]"></span>
+      <span class="absolute -bottom-2 -right-2 w-7 h-7 border-b-4 border-r-4 border-emerald-400 rounded-br-xl shadow-[0_0_15px_rgba(52,211,153,0.9)]"></span>
+
+      <!-- Laser Scan Beam (Emerald Glow) -->
+      <div class="absolute inset-x-8 top-10 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_24px_#34d399] animate-laser pointer-events-none z-20"></div>
+
+      <!-- QR Canvas (Besar, Bersih, Presisi) -->
+      <div id="qrcode-display" class="w-64 h-64 sm:w-80 sm:h-80 p-4 sm:p-5 bg-white rounded-3xl flex items-center justify-center shadow-2xl relative z-10 overflow-hidden">
+        <div id="qrcode-canvas" class="w-full h-full flex items-center justify-center"></div>
+      </div>
+
+      <!-- Countdown Bar & Status Token (Tampilan Murni Sesuai Desain Awal) -->
+      <div class="w-full mt-5 space-y-2">
+        <div class="flex items-center justify-between text-xs font-mono font-bold text-emerald-200/90">
+          <span id="countdownText">Berganti otomatis dalam 10s</span>
+          <span id="qrTokenCode" class="text-emerald-300 font-extrabold tracking-wider">SEC-98A2F1</span>
+        </div>
+        <div class="w-full bg-[#0c2419] rounded-full h-2 overflow-hidden border border-emerald-400/30">
+          <div id="countdownBar" class="bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 h-2 rounded-full w-full transition-all duration-1000 ease-linear shadow-[0_0_10px_#34d399]"></div>
+        </div>
+      </div>
+
+      <!-- Controller Buttons (Jeda QR & Kunci Sesi - Seperti Layout Awal) -->
+      <div class="flex items-center gap-3 pt-4 w-full justify-center">
+        <button type="button" id="btnTogglePauseQR" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition flex items-center gap-1.5 cursor-pointer shadow-sm">
+          <span id="textPauseBtn">Jeda QR</span>
+        </button>
+        <button type="button" id="btnLockSession" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold text-rose-300 transition flex items-center gap-1.5 cursor-pointer shadow-sm">
+          <span id="textLockBtn">Kunci Sesi</span>
+        </button>
+      </div>
+
+      <!-- Hidden link elements (Disimpan tersembunyi agar script tidak error & tidak muncul di layar) -->
+      <div class="hidden">
+        <a id="linkAbsenDirect" href="#" target="_blank">
+          <span id="linkAbsenText"></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Live Check-in Ticker Section (Glossy Hunter Green) -->
+    <div class="w-full max-w-2xl bg-gradient-to-br from-[#1e4d38]/90 via-[#153e2d]/90 to-[#0f2e21]/90 border border-emerald-400/30 rounded-2xl p-4 shadow-lg backdrop-blur-md space-y-2.5">
+      <div class="flex items-center justify-between text-xs font-bold">
+        <span class="text-emerald-200 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>Peserta Baru Terabsen Realtime</span>
+        </span>
+        <span class="text-emerald-300 font-black text-xs" id="liveTotalText">Total: 0 Hadir</span>
+      </div>
+      <div id="liveCheckinTicker" class="flex items-center gap-2 overflow-x-auto py-1">
+        <span class="text-xs text-emerald-200/60 italic">Menunggu peserta memindai QR...</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal Dialog Pengaturan Host IP (Muncul saat tombol ⚙️ ditekan) -->
+  <div id="modalHostSettings" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-gradient-to-br from-[#1e4d38] via-[#153e2d] to-[#0f2e21] border border-emerald-400/40 rounded-3xl p-6 max-w-md w-full shadow-2xl text-left space-y-4 text-white">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 class="text-base font-black text-white flex items-center gap-2">
+          <span>⚙️</span>
+          <span>Pengaturan IP Host Wi-Fi</span>
+        </h3>
+        <button type="button" onclick="toggleHostSettings()" class="text-emerald-200 hover:text-white p-1 rounded-lg">✕</button>
+      </div>
+
+      <div class="text-xs text-emerald-200/90 leading-relaxed space-y-2">
+        <p>Agar barcode dapat dibuka saat di-scan oleh kamera HP, QR harus menggunakan IP Wi-Fi laptop (bukan <code class="bg-black/40 px-1 py-0.5 rounded text-emerald-300">127.0.0.1</code>).</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-emerald-100">Alamat IP Host & Port:</label>
+        <div class="flex items-center gap-2">
+          <input type="text" id="inputHostOverride" placeholder="10.98.19.65:5500" class="flex-1 px-3 py-2 rounded-xl bg-[#0c2419] border border-emerald-400/40 text-xs text-white placeholder-emerald-200/40 focus:outline-none focus:border-emerald-400 font-mono">
+          <button type="button" onclick="applyHostOverride()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-xs transition cursor-pointer">
+            Terapkan
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        <span class="text-[11px] text-emerald-200/80">Klik Cepat:</span>
+        <button type="button" onclick="quickSetHost('10.98.19.65:5500')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-mono text-emerald-300 transition cursor-pointer">
+          10.98.19.65:5500
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Digital Clock
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('digitalClock').textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+    }, 1000);
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleHostSettings() {
+      const modal = document.getElementById('modalHostSettings');
+      if (modal) modal.classList.toggle('hidden');
+    }
+
+    let currentKegiatan = null;
+    let qrcodeObj = null;
+    let secondsLeft = 10;
+    let isPaused = false;
+    let isLocked = false;
+    let countdownInterval = null;
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const reqId = urlParams.get('id');
+
+      let query = window.supabaseClient.from('kegiatan').select('*');
+      if (reqId) query = query.eq('id_kegiatan', reqId);
+      else query = query.eq('status_kegiatan', 'aktif').order('id_kegiatan', { ascending: false }).limit(1);
+
+      const { data } = await query;
+      currentKegiatan = data?.[0] || null;
+
+      if (!currentKegiatan) {
+        document.getElementById('dispKegiatanNama').textContent = 'Tidak Ada Sesi Kegiatan Aktif';
+        return;
+      }
+
+      document.getElementById('dispKegiatanNama').textContent = currentKegiatan.nama_kegiatan;
+      document.getElementById('dispKegiatanInfo').textContent = `Sesi Presensi Aktif • Kuota ${currentKegiatan.kuota_peserta || 100} Peserta`;
+
+      initQrCode(currentKegiatan.qr_token || 'SEC-98A2F1');
+      startCountdown();
+
+      // Listen realtime checkins
+      initRealtimeFeed(currentKegiatan.id_kegiatan);
+
+      // Cek dan inisialisasi Host IP jika dibuka di localhost / 127.0.0.1
+      const savedHost = localStorage.getItem('QP_HOST_OVERRIDE');
+      const inp = document.getElementById('inputHostOverride');
+      if (savedHost && inp) {
+        inp.value = savedHost;
+      } else if (inp && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
+        const port = window.location.port ? `:${window.location.port}` : '';
+        inp.value = `10.98.19.65${port}`;
+        localStorage.setItem('QP_HOST_OVERRIDE', inp.value);
+        initQrCode(currentKegiatan.qr_token || 'SEC-98A2F1');
+      }
+    });
+
+    // Helper URL dinamis ke absen.html dengan parameter ID kegiatan
+    function buildAbsenUrl(idKegiatan, token) {
+      const currentPath = window.location.pathname;
+      const basePath = currentPath.substring(0, currentPath.lastIndexOf('/') + 1);
+      
+      const savedHost = localStorage.getItem('QP_HOST_OVERRIDE');
+      let origin = window.location.origin;
+
+      if (savedHost) {
+        origin = savedHost.startsWith('http://') || savedHost.startsWith('https://') 
+          ? savedHost 
+          : `http://${savedHost}`;
+      } else if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+        origin = `http://10.98.19.65:5500`;
+      }
+
+      return `${origin}${basePath}absen.html?id=${encodeURIComponent(idKegiatan)}`;
+    }
+
+    function applyHostOverride() {
+      const inp = document.getElementById('inputHostOverride');
+      const val = inp ? inp.value.trim() : '';
+      if (val) {
+        localStorage.setItem('QP_HOST_OVERRIDE', val);
+      } else {
+        localStorage.removeItem('QP_HOST_OVERRIDE');
+      }
+      if (currentKegiatan) {
+        initQrCode(currentKegiatan.qr_token || 'SEC-98A2F1');
+      }
+      toggleHostSettings();
+    }
+
+    function quickSetHost(val) {
+      const inp = document.getElementById('inputHostOverride');
+      if (inp) inp.value = val;
+      applyHostOverride();
+    }
+
+    function initQrCode(initialToken) {
+      const container = document.getElementById('qrcode-canvas');
+      container.innerHTML = '';
+      const qrUrl = buildAbsenUrl(currentKegiatan.id_kegiatan, initialToken);
+
+      qrcodeObj = new QRCode(container, {
+        text: qrUrl,
+        width: 300,
+        height: 300,
+        colorDark: "#081c13",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      document.getElementById('qrTokenCode').textContent = initialToken;
+      
+      const linkDirect = document.getElementById('linkAbsenDirect');
+      const linkText = document.getElementById('linkAbsenText');
+      if (linkDirect && linkText) {
+        linkDirect.href = qrUrl;
+        linkText.textContent = qrUrl;
+      }
+    }
+
+    function updateQrCode(token) {
+      if (qrcodeObj && currentKegiatan) {
+        qrcodeObj.clear();
+        const qrUrl = buildAbsenUrl(currentKegiatan.id_kegiatan, token);
+        qrcodeObj.makeCode(qrUrl);
+        document.getElementById('qrTokenCode').textContent = token;
+
+        const linkDirect = document.getElementById('linkAbsenDirect');
+        const linkText = document.getElementById('linkAbsenText');
+        if (linkDirect && linkText) {
+          linkDirect.href = qrUrl;
+          linkText.textContent = qrUrl;
+        }
+      }
+    }
+
+    function startCountdown() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        if (isPaused || isLocked) return;
+
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          secondsLeft = 10;
+          const randomToken = 'SEC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+          updateQrCode(randomToken);
+        }
+
+        document.getElementById('countdownText').textContent = `Berganti otomatis dalam ${secondsLeft.toString().padStart(2, '0')}s`;
+        document.getElementById('countdownBar').style.width = `${(secondsLeft / 10) * 100}%`;
+      }, 1000);
+    }
+
+    // Toggle Pause
+    document.getElementById('btnTogglePauseQR').addEventListener('click', function() {
+      if (isLocked) return;
+      isPaused = !isPaused;
+      document.getElementById('textPauseBtn').textContent = isPaused ? 'Lanjut QR' : 'Jeda QR';
+    });
+
+    // Lock Session
+    document.getElementById('btnLockSession').addEventListener('click', function() {
+      if (isLocked) return;
+      isLocked = true;
+      isPaused = true;
+      document.getElementById('textLockBtn').textContent = 'Sesi Terkunci';
+      document.getElementById('liveStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+      document.getElementById('liveStatusText').textContent = 'SESI TERKUNCI';
+      document.getElementById('qrcode-display').innerHTML = '<div class="text-rose-600 font-bold text-center text-sm">SESI PRESENSI DITUTUP</div>';
+    });
+
+    // Realtime Live Feed
+    async function initRealtimeFeed(kegiatanId) {
+      const { data: initialList } = await window.supabaseClient.from('presensi').select('*').eq('id_kegiatan', kegiatanId);
+      const totalHadir = initialList?.length || 0;
+      document.getElementById('liveTotalText').textContent = `Total: ${totalHadir} Hadir`;
+
+      window.supabaseClient.channel('presensi-live-' + kegiatanId)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'presensi' }, async (payload) => {
+          if (payload.new.id_kegiatan == kegiatanId) {
+            const { data: mhs } = await window.supabaseClient.from('master_peserta').select('nama_lengkap').eq('nomor_induk', payload.new.nim).single();
+            const nama = mhs?.nama_lengkap || payload.new.nim || 'Peserta';
+
+            const ticker = document.getElementById('liveCheckinTicker');
+            if (ticker.innerHTML.includes('Menunggu')) ticker.innerHTML = '';
+
+            const pill = document.createElement('div');
+            pill.className = "flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#092217]/90 border border-emerald-400/40 text-xs shrink-0 animate-fade-in shadow-sm";
+            pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="font-bold text-white">${nama}</span><span class="text-emerald-300 font-semibold">(${payload.new.nim || 'Hadir'})</span>`;
+            ticker.prepend(pill);
+
+            const countEl = document.getElementById('liveTotalText');
+            const currentTotal = parseInt(countEl.textContent.match(/\d+/) || 0) + 1;
+            countEl.textContent = `Total: ${currentTotal} Hadir`;
+          }
+        })
+        .subscribe();
+    }
+  </script>
+
+</body>
+</html>

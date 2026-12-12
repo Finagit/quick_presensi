@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KuickPresensi - Manajemen Kegiatan</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- Flatpickr CSS & JS (Format DD-MM-YYYY) -->
+  <link rel="stylesheet" href="css/flatpickr.min.css">
+  <script src="js/flatpickr.min.js"></script>
+  <script src="js/flatpickr-id.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Flatpickr Modern High-Contrast & Crystal Clear Theme */
+    .flatpickr-calendar {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
+      border-radius: 1.25rem !important;
+      padding: 0.75rem !important;
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      z-index: 999999 !important;
+      width: 320px !important;
+    }
+
+    .flatpickr-calendar.arrowTop:before,
+    .flatpickr-calendar.arrowTop:after {
+      border-bottom-color: #ffffff !important;
+    }
+
+    .flatpickr-calendar.arrowBottom:before,
+    .flatpickr-calendar.arrowBottom:after {
+      border-top-color: #ffffff !important;
+    }
+
+    .flatpickr-months {
+      padding: 0.25rem 0.5rem 0.75rem !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      align-items: center !important;
+    }
+
+    .flatpickr-month {
+      color: #0f172a !important;
+      fill: #0f172a !important;
+      height: 40px !important;
+    }
+
+    .flatpickr-current-month {
+      font-size: 1.05rem !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.25rem !important;
+    }
+
+    .flatpickr-current-month .cur-month {
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      margin-left: 0 !important;
+    }
+
+    .flatpickr-current-month input.cur-year {
+      font-weight: 800 !important;
+      color: #0284c7 !important;
+      padding: 0 !important;
+    }
+
+    .flatpickr-prev-month,
+    .flatpickr-next-month {
+      color: #0284c7 !important;
+      fill: #0284c7 !important;
+      padding: 8px !important;
+      border-radius: 0.75rem !important;
+      transition: all 0.2s !important;
+    }
+
+    .flatpickr-prev-month:hover,
+    .flatpickr-next-month:hover {
+      background: #e0f2fe !important;
+      color: #0369a1 !important;
+      fill: #0369a1 !important;
+    }
+
+    .flatpickr-weekdays {
+      margin-top: 0.5rem !important;
+      margin-bottom: 0.25rem !important;
+    }
+
+    span.flatpickr-weekday {
+      color: #0284c7 !important;
+      font-weight: 800 !important;
+      font-size: 0.75rem !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.05em !important;
+    }
+
+    .flatpickr-days {
+      width: 100% !important;
+    }
+
+    .dayContainer {
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+      justify-content: space-around !important;
+    }
+
+    .flatpickr-day {
+      color: #0f172a !important;
+      font-weight: 700 !important;
+      font-size: 0.875rem !important;
+      border-radius: 0.75rem !important;
+      border: 1px solid transparent !important;
+      height: 38px !important;
+      line-height: 38px !important;
+      max-width: 38px !important;
+      transition: all 0.15s ease !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    .flatpickr-day:hover {
+      background: #e0f2fe !important;
+      color: #0284c7 !important;
+      border-color: #bae6fd !important;
+      transform: scale(1.05);
+    }
+
+    .flatpickr-day.today {
+      border: 2px solid #0284c7 !important;
+      color: #0284c7 !important;
+      background: #f0f9ff !important;
+      font-weight: 900 !important;
+    }
+
+    .flatpickr-day.selected,
+    .flatpickr-day.selected:hover,
+    .flatpickr-day.selected:focus {
+      background: linear-gradient(135deg, #06b6d4, #0284c7) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45) !important;
+      font-weight: 800 !important;
+      transform: scale(1.05);
+    }
+
+    .flatpickr-day.prevMonthDay,
+    .flatpickr-day.nextMonthDay {
+      color: #cbd5e1 !important;
+      font-weight: 500 !important;
+    }
+
+    .flatpickr-day.prevMonthDay:hover,
+    .flatpickr-day.nextMonthDay:hover {
+      background: #f8fafc !important;
+      color: #94a3b8 !important;
+    }
+  </style>
+
+  <!-- Tema Global: Gradien Putih ke Biru Tua & Gelombang -->
+  <link rel="stylesheet" href="css/custom-theme.css?v=2.6">
+
+  <!-- Supabase & Modules -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/admin-layout.js?v=2.1"></script>
+</head>
+
+<body class="theme-light-navy bg-app-gradient text-slate-800 antialiased overflow-x-hidden min-h-screen selection:bg-cyan-500 selection:text-slate-950">
+
+  <div class="min-h-screen flex bg-transparent overflow-x-hidden w-full">
+    <!-- Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 md:ml-64 flex flex-col min-h-screen min-w-0 bg-transparent relative">
+      <!-- Topbar Header -->
+      <div id="header-container"></div>
+
+      <div class="flex-1 p-3.5 sm:p-5 lg:p-6 space-y-6 z-10">
+
+        <!-- Top Title & Action Button -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manajemen Kegiatan</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola jadwal kegiatan, kuota peserta, dan perputaran QR Code
+              dinamis</p>
+          </div>
+          <button type="button" onclick="openCreateModal()"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 hover:from-emerald-600 hover:to-teal-600 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-900/30 transition cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Tambah Kegiatan Baru</span>
+          </button>
+        </div>
+
+        <!-- 3 Summary Stat Cards (Glossy Hunter Green) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
+          <div class="card-light p-4 sm:p-5 flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-emerald-200/90 uppercase tracking-wider block">Kegiatan Aktif</span>
+              <div id="sumKegiatanAktif" class="text-2xl font-black text-white mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div class="card-light p-4 sm:p-5 flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-xl bg-teal-500/20 border border-teal-400/40 text-teal-300 flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-emerald-200/90 uppercase tracking-wider block">Total Presensi</span>
+              <div id="sumTotalPresensi" class="text-2xl font-black text-white mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div class="card-light p-4 sm:p-5 flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-emerald-200/90 uppercase tracking-wider block">Telah Selesai</span>
+              <div id="sumKegiatanSelesai" class="text-2xl font-black text-white mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Bar (Glossy Hunter Green) -->
+        <div class="card-light p-3 flex items-center gap-3">
+          <svg class="w-5 h-5 text-emerald-400 ml-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+            viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <input type="text" id="inputSearchKegiatan" onkeyup="filterKegiatanList()"
+            placeholder="Cari kegiatan berdasarkan judul atau kategori..."
+            class="w-full text-xs sm:text-sm font-semibold text-white placeholder-emerald-200/70 focus:outline-none bg-transparent">
+        </div>
+
+        <!-- 3 Tab Filter Horizontal (Folder Style) -->
+        <div class="border-b border-emerald-200/80 flex items-center justify-between gap-2 overflow-x-auto pt-1">
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Tab 1: Semua -->
+            <button type="button" onclick="setKegiatanTab('all')" id="tabFilterAll"
+              class="tab-btn px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 transition-all cursor-pointer border-t-2 border-x border-b-0 border-emerald-400 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-800 text-white font-black shadow-md relative -mb-px z-10">
+              <span class="text-sm">📁</span>
+              <span>Semua</span>
+              <span id="badgeCountAll" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-400 text-slate-950">0</span>
+            </button>
+
+            <!-- Tab 2: Absensi Sekolah -->
+            <button type="button" onclick="setKegiatanTab('Tertutup')" id="tabFilterSekolah"
+              class="tab-btn px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 transition-all cursor-pointer border-t-2 border-x border-b-0 border-transparent text-slate-600 hover:text-emerald-900 hover:bg-emerald-100/60 font-bold relative -mb-px">
+              <span class="text-sm">📋</span>
+              <span>Absensi Sekolah</span>
+              <span id="badgeCountSekolah" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-500/20 text-teal-300">0</span>
+            </button>
+
+            <!-- Tab 3: Acara Umum -->
+            <button type="button" onclick="setKegiatanTab('Terbuka')" id="tabFilterUmum"
+              class="tab-btn px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 transition-all cursor-pointer border-t-2 border-x border-b-0 border-transparent text-slate-600 hover:text-emerald-900 hover:bg-emerald-100/60 font-bold relative -mb-px">
+              <span class="text-sm">🌐</span>
+              <span>Acara Umum</span>
+              <span id="badgeCountUmum" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">0</span>
+            </button>
+          </div>
+
+          <span id="tabFilterStatus" class="hidden sm:inline-block text-xs font-semibold text-slate-400 pb-2 pr-2">
+            Menampilkan semua data
+          </span>
+        </div>
+
+        <!-- List Kegiatan Cards -->
+        <div id="kegiatanListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Di-render oleh renderKegiatanCards() -->
+        </div>
+
+      </div>
+
+      <!-- Container Footer & Waves (Diisi otomatis oleh admin-layout.js?v=2.1) -->
+      <div id="footer-container"></div>
+    </main>
+  </div>
+
+  <!-- Modal Tambah / Edit Kegiatan -->
+  <div id="modalKegiatan"
+    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-100 my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modalKegiatanTitle" class="text-lg font-bold text-slate-900">Buat Kegiatan Baru</h3>
+        <button type="button" onclick="closeKegiatanModal()"
+          class="text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formKegiatan" class="space-y-3.5 pt-3">
+        <input type="hidden" id="editKegiatanId">
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-700" id="lblKegNama">Nama Kegiatan <span class="text-rose-500">*</span></label>
+          <input type="text" id="kegNama" required placeholder="Contoh: Seminar Nasional AI 2026"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-cyan-500 transition">
+        </div>
+
+        <!-- Opsi Tipe Presensi (Multi-Tenant & Intuitif) -->
+        <div class="space-y-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <span>Tipe Presensi</span>
+              <span class="text-rose-500">*</span>
+            </label>
+            <span class="text-[10px] text-cyan-800 font-bold bg-cyan-100/80 px-2 py-0.5 rounded-md border border-cyan-200">
+              Pilih Format Acara
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
+            <!-- Pilihan 1: Acara Umum / Seminar (Ketik Manual) -->
+            <label class="tipe-presensi-card relative flex items-start gap-3 p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 cursor-pointer transition-all duration-200 has-[:checked]:border-cyan-500 has-[:checked]:bg-cyan-50/80 has-[:checked]:ring-2 has-[:checked]:ring-cyan-500/20 has-[:checked]:shadow-sm">
+              <input type="radio" name="kegTipePresensi" value="Terbuka" checked onchange="onTipePresensiChange()"
+                class="mt-1 text-cyan-600 focus:ring-cyan-500 cursor-pointer accent-cyan-600 shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <!-- Ikon Keyboard -->
+                  <div class="w-6 h-6 rounded-md bg-cyan-100 text-cyan-700 flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <rect x="2" y="4" width="20" height="16" rx="2"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/>
+                    </svg>
+                  </div>
+                  <span class="text-xs font-black text-slate-900 leading-tight">Acara Umum / Seminar (Ketik Manual)</span>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                  Peserta mengetik sendiri Nama dan Instansi mereka saat scan QR Code.
+                </p>
+              </div>
+            </label>
+
+            <!-- Pilihan 2: Absensi Kelas Sekolah (Pilih Nama) -->
+            <label class="tipe-presensi-card relative flex items-start gap-3 p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 cursor-pointer transition-all duration-200 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/80 has-[:checked]:ring-2 has-[:checked]:ring-indigo-500/20 has-[:checked]:shadow-sm">
+              <input type="radio" name="kegTipePresensi" value="Tertutup" onchange="onTipePresensiChange()"
+                class="mt-1 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600 shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <!-- Ikon Users / List -->
+                  <div class="w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                  </div>
+                  <span class="text-xs font-black text-slate-900 leading-tight">Absensi Kelas Sekolah (Pilih Nama)</span>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                  Siswa tinggal memilih namanya dari daftar yang sudah disiapkan Guru (tanpa mengetik).
+                </p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Kolom Dinamis 1: Absensi Sekolah (Kelas & Mata Pelajaran) -->
+        <div id="wrapFieldSekolah" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-indigo-50/50 border border-indigo-100">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700 flex items-center gap-1">
+              <span>Kelas</span>
+              <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="kegKelas" placeholder="Contoh: XII RPL 1, 10 IPA 2"
+              class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-500 transition">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700 flex items-center gap-1">
+              <span>Mata Pelajaran</span>
+              <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="kegMapel" placeholder="Contoh: Matematika, Pemrograman Web"
+              class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-500 transition">
+          </div>
+        </div>
+
+        <!-- Kolom Dinamis 2: Acara Umum / Kegiatan (Kategori / Penyelenggara & Kategori Jenjang) -->
+        <div id="wrapFieldUmum" class="space-y-3">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Penyelenggara / Kategori</label>
+            <input type="text" id="kegKategori" placeholder="Contoh: Seminar Nasional, BEM Fakultas, Workshop"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-cyan-500 transition">
+          </div>
+
+          <!-- Dropdown Kategori Jenjang untuk Acara Umum -->
+          <div id="wrapJenjangAcara" class="space-y-1 p-3 rounded-xl bg-cyan-50/60 border border-cyan-100">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <span>Kategori Jenjang</span>
+                <span class="text-rose-500">*</span>
+              </label>
+              <span class="text-[10px] text-cyan-800 font-bold bg-cyan-200/70 px-2 py-0.5 rounded-md border border-cyan-300">
+                Form Dinamis
+              </span>
+            </div>
+            <select id="kegJenjang"
+              class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-cyan-500 transition cursor-pointer">
+              <option value="Kuliah">🎓 Kuliah (Nama, Fakultas, Prodi, NIM)</option>
+              <option value="SMK/MA">🏫 SMK/MA (Nama, Jurusan, Kelas, No Absen)</option>
+              <option value="MTs">🎒 MTs (Nama, Kelas, No Absen)</option>
+              <option value="Guru">👨‍🏫 Guru (Nama, NIP)</option>
+            </select>
+            <p class="text-[11px] text-slate-500 mt-1">
+              Saat peserta scan QR, kolom input otomatis berubah sesuai jenjang yang dipilih.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tanggal Acara / Pertemuan -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700" id="lblKegTanggal">Tanggal Acara <span class="text-rose-500">*</span></label>
+            <span class="text-[10px] text-cyan-700 font-bold bg-cyan-50 px-1.5 py-0.5 rounded border border-cyan-200">DD-MM-YYYY</span>
+          </div>
+          <div class="relative flex items-center">
+            <input type="text" id="kegTanggal" required placeholder="DD-MM-YYYY"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-cyan-500 cursor-pointer">
+            <button type="button" onclick="openDatePickerCalendar()"
+              class="absolute right-2 text-cyan-600 hover:text-cyan-800 p-1 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Waktu Mulai <span class="text-rose-500">*</span></label>
+            <input type="time" id="kegMulai" required value="09:00"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Waktu Selesai <span class="text-rose-500">*</span></label>
+            <input type="time" id="kegSelesai" required value="12:00"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Kuota Peserta <span class="text-rose-500">*</span></label>
+            <input type="number" id="kegKuota" required value="100" min="1"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+          </div>
+        </div>
+
+        <!-- Input Lokasi/GPS tersembunyi (Dinonaktifkan) -->
+        <input type="hidden" id="kegLokasi" value="-">
+        <input type="hidden" id="kegLat">
+        <input type="hidden" id="kegLon">
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeKegiatanModal()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 transition cursor-pointer">Batal</button>
+          <button type="submit" id="btnSaveKegiatan"
+            class="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 font-bold text-xs text-slate-950 transition cursor-pointer">Simpan
+            Kegiatan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Script Logika Kegiatan & Tab Filter -->
+  <script src="kegiatan.js?v=3.0"></script>
+
+</body>
+
+</html>
