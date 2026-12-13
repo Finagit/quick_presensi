@@ -69,7 +69,7 @@
         if (titleEl) titleEl.textContent = 'Kegiatan Tidak Ditemukan';
         if (descEl) descEl.textContent = 'Tautan presensi mungkin salah atau sesi kegiatan telah berakhir.';
         if (badgeEl) {
-          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+          badgeEl.className = 'px-2.5 py-0.5 rounded text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200';
           badgeEl.textContent = 'Tidak Ditemukan';
         }
         disableForm('Sesi kegiatan tidak ditemukan. Hubungi panitia kegiatan.');
@@ -88,12 +88,12 @@
 
       if (kegiatan.status_kegiatan === 'aktif') {
         if (badgeEl) {
-          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5';
-          badgeEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Sesi Presensi Aktif';
+          badgeEl.className = 'px-2.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5';
+          badgeEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Sesi Presensi Aktif';
         }
       } else {
         if (badgeEl) {
-          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+          badgeEl.className = 'px-2.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
           badgeEl.textContent = `Sesi ${kegiatan.status_kegiatan.toUpperCase()}`;
         }
         disableForm('Sesi kegiatan ini telah ditutup.');
@@ -182,12 +182,12 @@
       tipeBadge.classList.remove('hidden');
       if (tipe === 'Tertutup') {
         const klsBadge = getTargetKelasKegiatan(kegiatan);
-        tipeBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-400/30 flex items-center gap-1';
-        tipeBadge.innerHTML = `<span>📋</span> Absensi Sekolah ${klsBadge ? `(Kelas ${escapeHtml(klsBadge)})` : ''}`;
+        tipeBadge.className = 'px-2.5 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+        tipeBadge.textContent = `Absensi Sekolah ${klsBadge ? `(Kelas ${klsBadge})` : ''}`;
       } else {
         const j = getJenjangKegiatan(kegiatan);
-        tipeBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1';
-        tipeBadge.innerHTML = `<span>🌐</span> Acara Umum (${escapeHtml(j)})`;
+        tipeBadge.className = 'px-2.5 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-[#1e3a8a] border border-blue-200';
+        tipeBadge.textContent = `Acara Umum (${j})`;
       }
     }
 
@@ -288,7 +288,7 @@
               opt.setAttribute('data-nim', sNim);
               opt.setAttribute('data-kelas', sKelas);
               opt.setAttribute('data-id', p.id || p.id_peserta || '');
-              opt.className = 'bg-[#0f2e21] text-white py-1';
+              opt.className = 'bg-white text-slate-900 py-1';
 
               const noAbsen = sNim && sNim !== '-' ? ` [No: ${sNim}]` : '';
               const kelasInfo = sKelas ? ` - ${sKelas}` : '';
@@ -297,7 +297,7 @@
               if (sudahHadir) {
                 opt.textContent = `✓ ${sNama}${noAbsen}${kelasInfo} (Sudah Hadir)`;
                 opt.disabled = true;
-                opt.className = 'bg-[#0c2419] text-emerald-400/60 font-normal italic py-1';
+                opt.className = 'bg-slate-50 text-slate-400 font-normal italic py-1';
               } else {
                 opt.textContent = `${sNama}${noAbsen}${kelasInfo}`;
               }
@@ -370,7 +370,7 @@
 
       // Aktifkan form spesifik sesuai jenjang acara
       if (jenjang === 'Kuliah') {
-        if (badgeJenjangText) badgeJenjangText.textContent = '🎓 Kuliah (Mahasiswa)';
+        if (badgeJenjangText) badgeJenjangText.textContent = 'Kuliah (Mahasiswa)';
         if (grpKuliah) grpKuliah.classList.remove('hidden');
         if (inFakultas) inFakultas.setAttribute('required', 'required');
         if (inProdi) inProdi.setAttribute('required', 'required');
@@ -378,7 +378,7 @@
         if (formTitle) formTitle.textContent = 'Formulir Presensi Mahasiswa';
         if (formSubtitle) formSubtitle.textContent = 'Silakan lengkapi Nama, Fakultas, Program Studi, dan NIM Anda.';
       } else if (jenjang === 'SMK/MA') {
-        if (badgeJenjangText) badgeJenjangText.textContent = '🏫 Siswa (SMK / MA)';
+        if (badgeJenjangText) badgeJenjangText.textContent = 'Siswa (SMK / MA)';
         if (grpSmk) grpSmk.classList.remove('hidden');
         if (inJurusan) inJurusan.setAttribute('required', 'required');
         if (inKelasSmk) inKelasSmk.setAttribute('required', 'required');
@@ -386,14 +386,14 @@
         if (formTitle) formTitle.textContent = 'Formulir Presensi Siswa SMK/MA';
         if (formSubtitle) formSubtitle.textContent = 'Silakan lengkapi Nama, Jurusan, Kelas, dan No. Absen Anda.';
       } else if (jenjang === 'MTs') {
-        if (badgeJenjangText) badgeJenjangText.textContent = '🎒 Siswa (MTs / SMP)';
+        if (badgeJenjangText) badgeJenjangText.textContent = 'Siswa (MTs / SMP)';
         if (grpMts) grpMts.classList.remove('hidden');
         if (inKelasMts) inKelasMts.setAttribute('required', 'required');
         if (inNoAbsenMts) inNoAbsenMts.setAttribute('required', 'required');
         if (formTitle) formTitle.textContent = 'Formulir Presensi Siswa MTs';
         if (formSubtitle) formSubtitle.textContent = 'Silakan lengkapi Nama, Kelas, dan No. Absen Anda.';
       } else if (jenjang === 'Guru') {
-        if (badgeJenjangText) badgeJenjangText.textContent = '👨‍🏫 Guru / Tenaga Pendidik';
+        if (badgeJenjangText) badgeJenjangText.textContent = 'Guru / Tenaga Pendidik';
         if (grpGuru) grpGuru.classList.remove('hidden');
         if (inNipGuru) inNipGuru.setAttribute('required', 'required');
         if (formTitle) formTitle.textContent = 'Formulir Presensi Guru';
@@ -645,7 +645,7 @@
       if (elWaktu) elWaktu.textContent = waktu;
       if (elStatus) {
         elStatus.textContent = status === 'hadir' ? 'Tepat Waktu' : 'Terlambat';
-        elStatus.className = status === 'hadir' ? 'font-bold text-emerald-400 text-right' : 'font-bold text-amber-400 text-right';
+        elStatus.className = status === 'hadir' ? 'font-semibold text-emerald-700 text-right' : 'font-semibold text-amber-700 text-right';
       }
 
       if (jenjang && jenjang !== 'Sekolah') {
@@ -711,14 +711,14 @@
     if (!box || !text) return;
 
     text.textContent = msg;
-    box.classList.remove('hidden', 'bg-rose-500/15', 'border-rose-500/30', 'text-rose-200', 'bg-amber-500/15', 'border-amber-500/30', 'text-amber-200', 'bg-emerald-500/15', 'border-emerald-500/30', 'text-emerald-200');
+    box.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-700', 'bg-amber-50', 'border-amber-200', 'text-amber-800', 'bg-blue-50', 'border-blue-200', 'text-[#1e3a8a]');
 
     if (type === 'error') {
-      box.classList.add('bg-rose-500/15', 'border', 'border-rose-500/30', 'text-rose-200');
+      box.classList.add('bg-rose-50', 'border', 'border-rose-200', 'text-rose-700');
     } else if (type === 'warning') {
-      box.classList.add('bg-amber-500/15', 'border', 'border-amber-500/30', 'text-amber-200');
+      box.classList.add('bg-amber-50', 'border', 'border-amber-200', 'text-amber-800');
     } else {
-      box.classList.add('bg-emerald-500/15', 'border', 'border-emerald-500/30', 'text-emerald-200');
+      box.classList.add('bg-blue-50', 'border', 'border-blue-200', 'text-[#1e3a8a]');
     }
 
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

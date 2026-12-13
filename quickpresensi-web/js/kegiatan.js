@@ -93,25 +93,15 @@ function setKegiatanTab(tab) {
   const btnUmum = document.getElementById('tabFilterUmum');
 
   // Reset tampilan ketiga tab ke state tidak aktif
-  const inactiveClass = 'tab-btn px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 transition-all cursor-pointer border-t-2 border-x border-b-0 border-transparent text-slate-600 hover:text-emerald-900 hover:bg-emerald-100/60 font-bold relative -mb-px';
+  const inactiveClass = 'tab-btn px-4 py-2.5 text-xs flex items-center gap-2 transition-colors cursor-pointer border-b-2 border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium relative -mb-px';
+  const activeClass = 'tab-btn px-4 py-2.5 text-xs flex items-center gap-2 transition-colors cursor-pointer border-b-2 border-[#1e3a8a] text-[#1e3a8a] font-semibold relative -mb-px';
   if (btnAll) btnAll.className = inactiveClass;
   if (btnSekolah) btnSekolah.className = inactiveClass;
   if (btnUmum) btnUmum.className = inactiveClass;
 
-  // Berikan efek visual aktif sesuai tab yang dipilih (Glossy Hunter Green)
-  if (tab === 'all') {
-    if (btnAll) {
-      btnAll.className = 'tab-btn px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 transition-all cursor-pointer border-t-2 border-x border-b-0 border-emerald-400 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-800 text-white font-black shadow-md relative -mb-px z-10';
-    }
-  } else if (tab === 'Tertutup') {
-    if (btnSekolah) {
-      btnSekolah.className = 'tab-btn px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 transition-all cursor-pointer border-t-2 border-x border-b-0 border-teal-400 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-800 text-white font-black shadow-md relative -mb-px z-10';
-    }
-  } else if (tab === 'Terbuka') {
-    if (btnUmum) {
-      btnUmum.className = 'tab-btn px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 transition-all cursor-pointer border-t-2 border-x border-b-0 border-emerald-400 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-800 text-white font-black shadow-md relative -mb-px z-10';
-    }
-  }
+  if (tab === 'all' && btnAll) btnAll.className = activeClass;
+  else if (tab === 'Tertutup' && btnSekolah) btnSekolah.className = activeClass;
+  else if (tab === 'Terbuka' && btnUmum) btnUmum.className = activeClass;
 
   // Terapkan filter ke kartu
   filterKegiatanList();
@@ -175,12 +165,14 @@ function renderKegiatanCards(kegiatans, presensis) {
     }
 
     container.innerHTML = `
-      <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 p-8 space-y-2">
-        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-xl">
-          📂
+      <div class="col-span-full text-center py-12 bg-white rounded-lg border border-dashed border-slate-300 p-8 space-y-2">
+        <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-500 mx-auto flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+          </svg>
         </div>
-        <h4 class="text-sm font-bold text-slate-700">${emptyTitle}</h4>
-        <p class="text-xs text-slate-400">${emptyDesc}</p>
+        <h4 class="text-sm font-semibold text-slate-800">${emptyTitle}</h4>
+        <p class="text-xs text-slate-500">${emptyDesc}</p>
       </div>
     `;
     return;
@@ -193,82 +185,90 @@ function renderKegiatanCards(kegiatans, presensis) {
     const persenHadir = Math.min(100, Math.round((hadirCount / kuota) * 100));
 
     return `
-      <div class="card-light p-5 flex flex-col justify-between space-y-4 group relative overflow-hidden transition-all duration-300 hover:-translate-y-1">
+      <div class="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between space-y-4 hover:border-slate-300 transition-colors">
         
-        <div class="space-y-3 relative z-10">
+        <div class="space-y-3">
           <!-- Top Badges -->
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${
               isAktif 
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' 
-                : 'bg-slate-500/20 text-slate-300 border border-slate-500/30'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                : 'bg-slate-100 text-slate-600 border-slate-200'
             }">
-              <span class="w-1.5 h-1.5 rounded-full ${isAktif ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'}"></span>
+              <span class="w-1.5 h-1.5 rounded-full ${isAktif ? 'bg-emerald-600' : 'bg-slate-400'}"></span>
               ${isAktif ? 'Sesi Aktif' : 'Selesai'}
             </span>
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded border ${
                 k.tipe_presensi === 'Tertutup' 
-                  ? 'bg-teal-500/20 text-teal-300 border-teal-400/30' 
-                  : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
+                  ? 'bg-slate-100 text-slate-700 border-slate-200' 
+                  : 'bg-blue-50 text-[#1e3a8a] border-blue-200'
               }">
-                ${k.tipe_presensi === 'Tertutup' ? '📋 Absensi Sekolah' : '⌨️ Acara Umum'}
+                ${k.tipe_presensi === 'Tertutup' ? 'Absensi Sekolah' : 'Acara Umum'}
               </span>
               ${
                 k.tipe_presensi !== 'Tertutup' && (k.jenjang || (k.deskripsi && k.deskripsi.includes('Jenjang: ')))
-                  ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">🎯 ${k.jenjang || k.deskripsi.split('Jenjang: ')[1]?.split('\n')[0]?.trim()}</span>`
+                  ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-50 text-slate-700 border border-slate-200">${k.jenjang || k.deskripsi.split('Jenjang: ')[1]?.split('\n')[0]?.trim()}</span>`
                   : ''
               }
-              <span class="text-[11px] font-bold text-emerald-200 bg-white/10 border border-white/15 px-2 py-0.5 rounded-lg truncate max-w-[120px]">
+              <span class="text-[11px] font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded truncate max-w-[120px]">
                 ${k.kategori || 'Seminar'}
               </span>
             </div>
           </div>
 
           <!-- Title -->
-          <h3 class="text-base font-extrabold text-white group-hover:text-emerald-300 transition-colors leading-snug tracking-tight">
+          <h3 class="text-base font-bold text-slate-900 leading-snug tracking-tight">
             ${k.nama_kegiatan}
           </h3>
 
           <!-- Event Details -->
-          <div class="text-xs text-emerald-100/90 space-y-1.5 pt-0.5 font-semibold">
-            <div class="flex items-center gap-2">
-              <span class="text-emerald-400">📅</span>
-              <span class="text-white">${k.tanggal_kegiatan}</span>
-              <span class="text-emerald-300/60">•</span>
-              <span class="text-emerald-400">⏰</span>
-              <span class="text-white">${k.waktu_mulai?.substring(0, 5)} - ${k.waktu_selesai?.substring(0, 5)} WIB</span>
+          <div class="text-xs text-slate-600 space-y-1.5 pt-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 text-slate-700 font-medium">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>${k.tanggal_kegiatan}</span>
+              </span>
+              <span class="text-slate-300">&bull;</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-700 font-medium">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span>${k.waktu_mulai?.substring(0, 5)} - ${k.waktu_selesai?.substring(0, 5)} WIB</span>
+              </span>
             </div>
           </div>
 
           <!-- Attendance Bar -->
           <div class="pt-1">
-            <div class="flex items-center justify-between text-xs font-semibold mb-1">
-              <span class="text-emerald-200 font-bold">Kehadiran Peserta:</span>
-              <span class="text-white font-mono"><strong class="text-emerald-300 font-black text-sm">${hadirCount}</strong> / ${kuota}</span>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-slate-500 font-medium">Kehadiran Peserta</span>
+              <span class="text-slate-700 tabular-nums"><strong class="text-slate-900 font-semibold">${hadirCount}</strong> / ${kuota}</span>
             </div>
-            <div class="w-full bg-black/30 rounded-full h-2 overflow-hidden border border-white/10">
-              <div class="bg-gradient-to-r from-emerald-400 to-teal-300 h-2 rounded-full transition-all duration-500 shadow-sm" style="width: ${persenHadir}%"></div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-[#1e3a8a] h-1.5 rounded-full transition-all duration-300" style="width: ${persenHadir}%"></div>
             </div>
           </div>
         </div>
 
         <!-- Bottom Actions -->
-        <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 relative z-10">
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-1">
             <a href="layar-qr.html?id=${k.id_kegiatan}" target="_blank"
-               class="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20 transition-all cursor-pointer group/btn"
+               class="flex-1 px-3 py-2 rounded-md bg-[#1e3a8a] hover:bg-[#172554] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                title="Buka Layar QR Proyektor">
-              <svg class="w-4 h-4 text-slate-950 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
               </svg>
               <span class="truncate">Layar QR</span>
             </a>
 
             <a href="rekap.html?id=${k.id_kegiatan}"
-               class="flex-1 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs"
+               class="flex-1 px-3 py-2 rounded-md bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                title="Buka Rekap Kehadiran">
-              <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10" />
               </svg>
               <span class="truncate">Rekap</span>
@@ -277,16 +277,16 @@ function renderKegiatanCards(kegiatans, presensis) {
 
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="openEditModal(${k.id_kegiatan})"
-                    class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-200 border border-white/20 transition cursor-pointer"
+                    class="p-2 rounded-md bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition-colors cursor-pointer"
                     title="Edit Kegiatan">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
               </svg>
             </button>
             <button type="button" onclick="deleteKegiatan(${k.id_kegiatan})"
-                    class="p-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition cursor-pointer"
+                    class="p-2 rounded-md bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 transition-colors cursor-pointer"
                     title="Hapus Kegiatan">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
             </button>
@@ -304,15 +304,10 @@ function syncTipePresensiCards() {
     const card = radio.closest('.tipe-presensi-card');
     if (!card) return;
     if (radio.checked) {
-      if (radio.value === 'Terbuka') {
-        card.classList.add('border-cyan-500', 'bg-cyan-50/80', 'ring-2', 'ring-cyan-500/20', 'shadow-sm');
-        card.classList.remove('border-slate-200', 'bg-white', 'border-indigo-500', 'bg-indigo-50/80', 'ring-indigo-500/20');
-      } else {
-        card.classList.add('border-indigo-500', 'bg-indigo-50/80', 'ring-2', 'ring-indigo-500/20', 'shadow-sm');
-        card.classList.remove('border-slate-200', 'bg-white', 'border-cyan-500', 'bg-cyan-50/80', 'ring-cyan-500/20');
-      }
+      card.classList.add('border-[#1e3a8a]', 'bg-blue-50/50');
+      card.classList.remove('border-slate-200', 'bg-white');
     } else {
-      card.classList.remove('border-cyan-500', 'bg-cyan-50/80', 'ring-2', 'ring-cyan-500/20', 'border-indigo-500', 'bg-indigo-50/80', 'ring-indigo-500/20', 'shadow-sm');
+      card.classList.remove('border-[#1e3a8a]', 'bg-blue-50/50');
       card.classList.add('border-slate-200', 'bg-white');
     }
   });

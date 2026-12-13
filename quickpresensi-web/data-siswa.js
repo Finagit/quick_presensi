@@ -103,9 +103,8 @@
     if (tbody) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="${colSpan}" class="py-8 text-center text-rose-400 font-medium">
-            <div class="max-w-md mx-auto space-y-2">
-              <span class="text-xl">⚠️</span>
+          <td colspan="${colSpan}" class="py-8 text-center text-rose-600 font-medium">
+            <div class="max-w-md mx-auto space-y-1.5">
               <p class="text-xs leading-relaxed">${escapeHtml(message)}</p>
             </div>
           </td>
@@ -214,26 +213,26 @@
     if (tbody) {
       tbody.innerHTML = list.map((s, idx) => {
         return `
-          <tr class="hover:bg-white/5 transition-colors group border-b border-white/10">
-            <td class="py-3 px-4 text-center font-bold text-emerald-200/90 font-mono">${idx + 1}</td>
-            <td class="py-3 px-4 font-extrabold text-white flex items-center gap-2.5">
-              <div class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-xs shrink-0 font-black">
+          <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
+            <td class="py-3 px-4 text-center font-medium text-slate-500 tabular-nums">${idx + 1}</td>
+            <td class="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-md bg-slate-100 border border-slate-200 text-[#1e3a8a] flex items-center justify-center text-xs shrink-0 font-semibold">
                 ${s.nama_lengkap ? s.nama_lengkap.charAt(0).toUpperCase() : 'S'}
               </div>
               <span class="truncate">${escapeHtml(s.nama_lengkap)}</span>
             </td>
-            <td class="py-3 px-4 font-mono font-bold">
-              <span class="bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 px-2 py-0.5 rounded-md text-[11px]">
+            <td class="py-3 px-4 font-mono">
+              <span class="bg-slate-100 border border-slate-200 text-slate-700 px-2 py-0.5 rounded text-[11px] font-medium">
                 ${escapeHtml(s.nim_identitas || '-')}
               </span>
             </td>
             <td class="py-3 px-4">
               ${s.kelas_kelompok ? `
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-400/30">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-[#1e3a8a] border border-blue-200">
                   ${escapeHtml(s.kelas_kelompok)}
                 </span>
               ` : `
-                <span class="text-emerald-200/50 text-[11px] italic">Tidak ditentukan</span>
+                <span class="text-slate-400 text-[11px] italic">Tidak ditentukan</span>
               `}
             </td>
             ${!isSuperAdmin ? `
@@ -241,10 +240,10 @@
               <button 
                 type="button" 
                 onclick="window.hapusSiswa(${s.id}, '${escapeHtml(s.nama_lengkap)}')"
-                class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-bold transition flex items-center gap-1 mx-auto cursor-pointer shadow-xs"
+                class="px-2.5 py-1.5 rounded-md bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 text-xs font-medium transition-colors flex items-center gap-1 mx-auto cursor-pointer"
                 title="Hapus data siswa ini"
               >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                 </svg>
                 <span>Hapus</span>

@@ -1,185 +1,111 @@
-/**
- * custom-theme.css - QuickPresensi
- * Tema Global: Hijau Hunter Glosi Estetik (Aesthetic Glossy Hunter Green) & Animasi Gelombang
- */
+/* QuickPresensi - Campus Information System Theme (Clean White / Slate / Navy) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-/* 1. Latar Belakang Gradien Bersih (Body & Tampilan Paling Belakang - Lembut & Estetik) */
-.bg-app-gradient {
-  background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 25%, #f2f7f4 65%, #e5efe9 100%);
-  background-attachment: fixed;
-  min-height: 100vh;
+:root {
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --border-hairline: #e2e8f0;
+  --border-input: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-navy: #1e3a8a;
+  --accent-navy-hover: #172554;
 }
 
+* {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.bg-app-gradient,
 body.theme-light-navy {
-  background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 25%, #f2f7f4 65%, #e5efe9 100%);
-  background-attachment: fixed;
-  color: #0f172a;
+  background-color: var(--bg-page);
+  background-image: none;
+  color: var(--text-primary);
   min-height: 100vh;
 }
 
-/* 2. Kartu Hijau Hunter Glosi Estetik (Glossy Hunter Green Cards - Anggun, Mewah, Tidak Mencolok) */
 .card-navy,
 .card-light {
-  background: linear-gradient(145deg, #1e4d38 0%, #153e2d 45%, #0f2e21 100%);
-  color: #ffffff;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(167, 243, 208, 0.28);
-  box-shadow: 0 12px 28px -4px rgba(15, 46, 33, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.22);
-  border-radius: 1.25rem;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: var(--bg-surface);
+  background-image: none;
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .card-navy:hover,
 .card-light:hover {
-  border-color: rgba(209, 250, 229, 0.45);
-  box-shadow: 0 18px 36px -4px rgba(15, 46, 33, 0.45), 0 0 24px rgba(52, 211, 153, 0.2), inset 0 1px 2px 0 rgba(255, 255, 255, 0.35);
-  transform: translateY(-2px);
+  border-color: #cbd5e1;
 }
 
-/* 3. Input & Form di dalam Kartu Hijau Hunter */
 .input-light {
-  background-color: rgba(15, 46, 33, 0.65);
-  border: 1px solid rgba(167, 243, 208, 0.32);
-  color: #ffffff;
-  border-radius: 0.75rem;
-  transition: all 0.15s ease;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-input);
+  color: var(--text-primary);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-light::placeholder {
+  color: #94a3b8;
 }
 
 .input-light:focus {
-  background-color: rgba(20, 56, 40, 0.85);
-  border-color: #34d399;
+  background-color: var(--bg-surface);
+  border-color: var(--accent-navy);
+  box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.12);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
 }
 
-/* Penyesuaian Otomatis Teks di dalam Kartu Hijau Hunter */
-.card-light h2,
-.card-light h3,
-.card-light h4,
-.card-light label,
-.card-navy h2,
-.card-navy h3,
-.card-navy h4,
-.card-navy label {
-  color: #ffffff !important;
+.input-light option {
+  background-color: #ffffff;
+  color: #0f172a;
 }
 
-.card-light p,
-.card-navy p {
-  color: #d1fae5;
+.btn-navy {
+  background-color: var(--accent-navy);
+  color: #ffffff;
+  border: 1px solid var(--accent-navy);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.card-light .text-slate-900,
-.card-navy .text-slate-900 {
-  color: #ffffff !important;
+.btn-navy:hover {
+  background-color: var(--accent-navy-hover);
+  border-color: var(--accent-navy-hover);
 }
 
-.card-light .text-slate-800,
-.card-navy .text-slate-800 {
-  color: #f1f5f9 !important;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.card-light .text-slate-700,
-.card-navy .text-slate-700 {
-  color: #e2e8f0 !important;
-}
-
-.card-light .text-slate-600,
-.card-navy .text-slate-600 {
-  color: #ffffff !important;
-}
-
-.card-light .text-slate-500,
-.card-navy .text-slate-500 {
-  color: #a7f3d0 !important;
-}
-
-.card-light .border-slate-100,
-.card-light .border-slate-200,
-.card-navy .border-slate-800 {
-  border-color: rgba(52, 211, 153, 0.2) !important;
-}
-
-/* Tombol Reset / Batal di dalam Kartu Hijau Hunter */
-.card-light button[type="reset"],
-.card-navy button[type="reset"] {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  border: 1px solid rgba(167, 243, 208, 0.3) !important;
-  color: #d1fae5 !important;
-}
-
-.card-light button[type="reset"]:hover,
-.card-navy button[type="reset"]:hover {
-  background-color: rgba(255, 255, 255, 0.2) !important;
-  color: #ffffff !important;
-}
-
-/* 4. Animasi Gelombang Berkelanjutan (Continuous Animated Waves) */
-.waves-container {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  line-height: 0;
-  margin-top: auto;
-  pointer-events: none;
-  z-index: 10;
-}
-
+.waves-container,
 .waves-svg {
-  position: relative;
-  width: 100%;
-  height: 110px;
-  min-height: 80px;
-  max-height: 140px;
-  display: block;
+  display: none !important;
 }
 
-.parallax-wave-layer > use {
-  animation: flow-wave 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
-}
-
-.parallax-wave-layer > use:nth-child(1) {
-  animation-delay: -2s;
-  animation-duration: 7s;
-}
-
-.parallax-wave-layer > use:nth-child(2) {
-  animation-delay: -3s;
-  animation-duration: 10s;
-}
-
-.parallax-wave-layer > use:nth-child(3) {
-  animation-delay: -4s;
-  animation-duration: 14s;
-}
-
-.parallax-wave-layer > use:nth-child(4) {
-  animation-delay: -5s;
-  animation-duration: 20s;
-}
-
-@keyframes flow-wave {
-  0% {
-    transform: translate3d(-90px, 0, 0);
-  }
-  100% {
-    transform: translate3d(85px, 0, 0);
-  }
-}
-
-/* 5. Scrollbar Bersih & Elegan */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #f1f5f9;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
-  border-radius: 9999px;
+  border-radius: 3px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }

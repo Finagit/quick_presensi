@@ -84,7 +84,7 @@
         if (tbody) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="6" class="text-center py-12 text-emerald-200/70 italic">
+              <td colspan="6" class="text-center py-12 text-slate-500">
                 Belum ada kegiatan yang terdaftar. Buat sesi terlebih dahulu di menu "Manajemen Kegiatan".
               </td>
             </tr>
@@ -94,11 +94,9 @@
       }
 
       selectKeg.innerHTML = myKegiatans.map(k => {
-        const isSekolah = k.tipe_presensi === 'Tertutup';
-        const icon = isSekolah ? '📋' : '🌐';
         return `
           <option value="${k.id_kegiatan}">
-            ${icon} ${escapeHtml(k.nama_kegiatan)} (${k.tanggal_kegiatan || '-'})
+            ${escapeHtml(k.nama_kegiatan)} (${k.tanggal_kegiatan || '-'})
           </option>
         `;
       }).join('');
@@ -198,11 +196,11 @@
     const badgeTipe = document.getElementById('kegiatanTypeBadge');
     if (badgeTipe) {
       if (isSekolah) {
-        badgeTipe.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-400/35';
-        badgeTipe.innerHTML = '<span>📋</span> Absensi Sekolah';
+        badgeTipe.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+        badgeTipe.textContent = 'Absensi Sekolah';
       } else {
-        badgeTipe.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35';
-        badgeTipe.innerHTML = '<span>🌐</span> Acara Umum / Seminar';
+        badgeTipe.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-[#1e3a8a] border border-blue-200';
+        badgeTipe.textContent = 'Acara Umum / Seminar';
       }
     }
 
@@ -525,7 +523,7 @@
         : 'Belum ada peserta yang hadir pada sesi seminar/acara ini.';
       tbody.innerHTML = `
         <tr>
-          <td colspan="${colSpanCount}" class="text-center py-12 text-emerald-200/70 italic">
+          <td colspan="${colSpanCount}" class="text-center py-12 text-slate-500">
             ${emptyMsg}
           </td>
         </tr>
@@ -545,31 +543,31 @@
       if (!isSekolah) {
         const isLate = item.status === 'terlambat';
         const badgeStatus = isLate
-          ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-sm shadow-amber-500/10">⏰ Terlambat</span>`
-          : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 shadow-sm shadow-emerald-500/10"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>🟢 Tepat Waktu</span>`;
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Terlambat</span>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Tepat Waktu</span>`;
 
         return `
-          <tr class="hover:bg-white/5 border-b border-white/10 transition group">
-            <td class="py-3 px-4 text-center font-bold text-emerald-300 font-mono">${idx + 1}</td>
+          <tr class="hover:bg-slate-50 border-b border-slate-100 transition-colors">
+            <td class="py-3 px-4 text-center font-medium text-slate-500 tabular-nums">${idx + 1}</td>
             <td class="py-3 px-4">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500/30 to-teal-600/30 border border-emerald-400/40 text-emerald-300 flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
+                <div class="w-8 h-8 rounded-md bg-slate-100 border border-slate-200 text-[#1e3a8a] flex items-center justify-center font-semibold text-xs shrink-0">
                   ${initial}
                 </div>
                 <div>
-                  <div class="font-bold text-white group-hover:text-emerald-300 transition-colors">${escapeHtml(item.nama)}</div>
-                  <div class="text-[11px] text-emerald-200/80 font-mono">${escapeHtml(item.nim || '-')}</div>
+                  <div class="font-semibold text-slate-900">${escapeHtml(item.nama)}</div>
+                  <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(item.nim || '-')}</div>
                 </div>
               </div>
             </td>
             <td class="py-3 px-4">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-400/30">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-[#1e3a8a] border border-blue-200">
                 ${escapeHtml(item.kelas || item.instansi || '-')}
               </span>
             </td>
             <td class="py-3 px-4">
-              <div class="font-semibold text-white">${waktuStr}</div>
-              <div class="text-[10px] text-emerald-200/70">${escapeHtml(item.metode)}</div>
+              <div class="font-medium text-slate-900 tabular-nums">${waktuStr}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(item.metode)}</div>
             </td>
             <td class="py-3 px-4 text-center">
               ${badgeStatus}
@@ -584,33 +582,33 @@
       let statusBadge = '';
       if (item.statusKehadiran === 'Hadir') {
         statusBadge = `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 shadow-sm shadow-emerald-500/10">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
             Hadir
           </span>
         `;
       } else if (item.statusKehadiran === 'Sakit') {
         statusBadge = `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-sm shadow-amber-500/10">
-            🤒 Sakit
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+            Sakit
           </span>
         `;
       } else if (item.statusKehadiran === 'Izin') {
         statusBadge = `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-sky-400/20 text-sky-300 border border-sky-400/40 shadow-sm shadow-sky-500/10">
-            📩 Izin
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+            Izin
           </span>
         `;
       } else if (item.statusKehadiran === 'Alpa') {
         statusBadge = `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm shadow-rose-500/10">
-            ❌ Alpa
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+            Alpa
           </span>
         `;
       } else {
         statusBadge = `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-300 border border-white/20">
-            ⏳ Belum Scan
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+            Belum Scan
           </span>
         `;
       }
@@ -621,80 +619,80 @@
       const isAlpa = item.statusKehadiran === 'Alpa';
 
       return `
-        <tr class="hover:bg-white/5 border-b border-white/10 transition group">
-          <td class="py-3 px-4 text-center font-bold text-emerald-300 font-mono">${idx + 1}</td>
+        <tr class="hover:bg-slate-50 border-b border-slate-100 transition-colors">
+          <td class="py-3 px-4 text-center font-medium text-slate-500 tabular-nums">${idx + 1}</td>
           <td class="py-3 px-4">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
+              <div class="w-8 h-8 rounded-md bg-slate-100 border border-slate-200 text-[#1e3a8a] flex items-center justify-center font-semibold text-xs shrink-0">
                 ${initial}
               </div>
               <div>
-                <div class="font-bold text-white group-hover:text-emerald-300 transition-colors">${escapeHtml(item.nama)}</div>
-                <div class="text-[11px] text-emerald-200/80 font-mono">NIS: ${escapeHtml(item.nim)}</div>
+                <div class="font-semibold text-slate-900">${escapeHtml(item.nama)}</div>
+                <div class="text-[11px] text-slate-500 font-mono">NIS: ${escapeHtml(item.nim)}</div>
               </div>
             </div>
           </td>
           <td class="py-3 px-4">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-400/30">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-[#1e3a8a] border border-blue-200">
               ${escapeHtml(item.kelas || '-')}
             </span>
           </td>
           <td class="py-3 px-4">
-            <div class="font-semibold text-white">${waktuStr}</div>
-            <div class="text-[10px] text-emerald-200/70">${escapeHtml(item.metode)}</div>
+            <div class="font-medium text-slate-900 tabular-nums">${waktuStr}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(item.metode)}</div>
           </td>
           <td class="py-3 px-4 text-center">
             ${statusBadge}
           </td>
           <td class="py-3 px-4 text-center">
-            <div class="inline-flex items-center gap-1.5 p-1 rounded-xl bg-black/40 border border-white/15 shadow-inner">
+            <div class="inline-flex items-center gap-1 p-1 rounded-md bg-slate-100 border border-slate-200">
               <button 
                 type="button" 
                 onclick="updateManualStatus('${escapeHtml(item.nim)}', '${escapeHtml(item.nama)}', '${escapeHtml(item.kelas)}', 'Hadir')"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer active:scale-95 ${
+                class="px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                   isHadir 
-                    ? 'bg-emerald-500 text-slate-950 font-black shadow-md shadow-emerald-500/40 ring-1 ring-emerald-300' 
-                    : 'text-emerald-300 hover:bg-emerald-500/20 hover:text-white'
+                    ? 'bg-emerald-600 text-white' 
+                    : 'text-slate-600 hover:bg-white hover:text-emerald-700'
                 }"
                 title="Tandai Hadir"
               >
-                ✅ Hadir
+                Hadir
               </button>
               <button 
                 type="button" 
                 onclick="updateManualStatus('${escapeHtml(item.nim)}', '${escapeHtml(item.nama)}', '${escapeHtml(item.kelas)}', 'Sakit')"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer active:scale-95 ${
+                class="px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                   isSakit 
-                    ? 'bg-amber-400 text-slate-950 font-black shadow-md shadow-amber-400/40 ring-1 ring-amber-300' 
-                    : 'text-amber-300 hover:bg-amber-500/20 hover:text-white'
+                    ? 'bg-amber-500 text-white' 
+                    : 'text-slate-600 hover:bg-white hover:text-amber-700'
                 }"
                 title="Tandai Sakit"
               >
-                🤒 Sakit
+                Sakit
               </button>
               <button 
                 type="button" 
                 onclick="updateManualStatus('${escapeHtml(item.nim)}', '${escapeHtml(item.nama)}', '${escapeHtml(item.kelas)}', 'Izin')"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer active:scale-95 ${
+                class="px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                   isIzin 
-                    ? 'bg-sky-400 text-slate-950 font-black shadow-md shadow-sky-400/40 ring-1 ring-sky-300' 
-                    : 'text-sky-300 hover:bg-sky-500/20 hover:text-white'
+                    ? 'bg-sky-600 text-white' 
+                    : 'text-slate-600 hover:bg-white hover:text-sky-700'
                 }"
                 title="Tandai Izin"
               >
-                📩 Izin
+                Izin
               </button>
               <button 
                 type="button" 
                 onclick="updateManualStatus('${escapeHtml(item.nim)}', '${escapeHtml(item.nama)}', '${escapeHtml(item.kelas)}', 'Alpa')"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer active:scale-95 ${
+                class="px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                   isAlpa 
-                    ? 'bg-rose-500 text-white font-black shadow-md shadow-rose-500/40 ring-1 ring-rose-400' 
-                    : 'text-rose-300 hover:bg-rose-500/20 hover:text-white'
+                    ? 'bg-rose-600 text-white' 
+                    : 'text-slate-600 hover:bg-white hover:text-rose-700'
                 }"
                 title="Tandai Alpa"
               >
-                ❌ Alpa
+                Alpa
               </button>
             </div>
           </td>
@@ -760,8 +758,8 @@
       'Alpa': document.getElementById('btnFilterAlpa')
     };
 
-    const inactiveClass = 'px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-200 hover:text-white hover:bg-white/10 cursor-pointer whitespace-nowrap transition';
-    const activeClass = 'px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-400 text-slate-950 shadow-sm cursor-pointer whitespace-nowrap transition';
+    const inactiveClass = 'px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer whitespace-nowrap transition-colors';
+    const activeClass = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e3a8a] text-white cursor-pointer whitespace-nowrap transition-colors';
 
     Object.keys(buttons).forEach(k => {
       if (buttons[k]) {
@@ -784,8 +782,8 @@
       'terlambat': document.getElementById('btnSemFilterTerlambat')
     };
 
-    const inactiveClass = 'px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-200 hover:text-white hover:bg-white/10 cursor-pointer whitespace-nowrap transition';
-    const activeClass = 'px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-400 text-slate-950 shadow-sm cursor-pointer whitespace-nowrap transition';
+    const inactiveClass = 'px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer whitespace-nowrap transition-colors';
+    const activeClass = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1e3a8a] text-white cursor-pointer whitespace-nowrap transition-colors';
 
     Object.keys(buttons).forEach(k => {
       if (buttons[k]) {
@@ -903,14 +901,14 @@
     text.textContent = message;
 
     if (type === 'success') {
-      icon.className = 'w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 font-black';
+      icon.className = 'w-6 h-6 rounded-md bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-bold';
       icon.textContent = '✓';
     } else if (type === 'error') {
-      icon.className = 'w-7 h-7 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0 font-black';
+      icon.className = 'w-6 h-6 rounded-md bg-rose-50 text-rose-700 flex items-center justify-center shrink-0 font-bold';
       icon.textContent = '✕';
     } else {
-      icon.className = 'w-7 h-7 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 font-black';
-      icon.textContent = 'ℹ';
+      icon.className = 'w-6 h-6 rounded-md bg-blue-50 text-[#1e3a8a] flex items-center justify-center shrink-0 font-bold';
+      icon.textContent = 'i';
     }
 
     toast.classList.remove('translate-x-full', 'opacity-0');
